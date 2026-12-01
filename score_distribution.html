@@ -103,21 +103,24 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(360px,420px) 
 <script>
 const $ = id => document.getElementById(id);
 const KEY = "scoreDist_v3";
-const blank = (name, max) => ({name, max, ave:"", bins:Array(10).fill(""), tops:Array(5).fill("")});
-let S = { total:"", active:0, secs:[blank("全体",100), ...[1,2,3,4,5].map(n=>blank("大問"+n,""))] };
+const blank = (name, max, nb=5) => ({name, max, ave:"", bins:Array(nb).fill(""), tops:Array(5).fill("")});
+let S = { total:"", active:0, secs:[blank("全体",100,10), ...[1,2,3,4,5].map(n=>blank("大問"+n,""))] };
 try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.secs && j.secs.length) S = j; }catch(e){}
+// 旧データ（大問が10階級）を5階級にまとめる
+S.secs.forEach((s,i)=>{ if(i>0 && s.bins.length===10){ s.bins = [0,1,2,3,4].map(k=>{ const a=s.bins[2*k]===""?null:Number(s.bins[2*k]), b=s.bins[2*k+1]===""?null:Number(s.bins[2*k+1]); return (a===null&&b===null)?"":String((a||0)+(b||0)); }); } });
+const NB = () => S.active===0 ? 10 : 5;
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
 const n = v => (v === "" || v == null) ? null : Number(v);
 const fmt = x => Number.isInteger(x) ? String(x) : (Math.round(x*10)/10).toString();
 const cur = () => S.secs[S.active];
 const sumBins = s => s.bins.reduce((a,v)=>a+(Math.max(0,Math.floor(n(v)||0))),0);
 
-/* 階級（得点率10%刻み。大問は配点から点数範囲を計算） */
-function ranges(max){
-  return Array.from({length:10},(_,i)=>{
-    if(!max) return {t:`${i*10}-${i===9?100:i*10+9}%`, off:false};
-    const lo = Math.ceil(max*i/10 - 1e-9);
-    const hi = i===9 ? max : Math.ceil(max*(i+1)/10 - 1e-9) - 1;
+/* 階級（全体は10%刻み、大問は20%刻み。大問は配点から点数範囲を計算） */
+function ranges(max, nb){
+  return Array.from({length:nb},(_,i)=>{
+    if(!max) return {t:`${i*100/nb}-${i===nb-1?100:(i+1)*100/nb-1}%`, off:false};
+    const lo = Math.ceil(max*i/nb - 1e-9);
+    const hi = i===nb-1 ? max : Math.ceil(max*(i+1)/nb - 1e-9) - 1;
     return lo>hi ? {t:"–", off:true} : {t: lo===hi ? `${lo}` : `${lo} - ${hi}`, off:false};
   });
 }
@@ -127,7 +130,8 @@ const cell = (lab, attr, unit, mode, off) =>
   `<div class="cell ${off?'dis':''}"><div class="lab">${lab}</div><div class="val"><input ${attr} type="number" inputmode="${mode}" min="0" step="${mode==='numeric'?1:'any'}" ${off?'disabled':''} aria-label="${lab}"><span class="u">${unit}</span></div></div>`;
 
 function buildEntry(){
-  const s = cur(), all = S.active===0, rg = ranges(s.max);
+  const s = cur(), all = S.active===0, rg = ranges(s.max, NB());
+  document.querySelector(".entry").style.setProperty("--rh", all ? "" : "clamp(44px,calc((100dvh - 214px)/6.5),74px)");
   $("binCol").innerHTML = `<div class="sub">${all?'点数':'得点'}ごとの人数</div>` +
     rg.map((r,i)=>cell(r.t,`data-k="b" data-i="${i}"`,"人","numeric",r.off)).join("");
   let h = "";
@@ -138,7 +142,7 @@ function buildEntry(){
   }else{
     h += `<div class="sub">この大問の</div>` + cell("配点",`data-k="max"`,"点","numeric") +
          `<div class="gap"></div>` + cell("AVE",`data-k="ave"`,"点","decimal") +
-         `<div class="gap"></div><div class="hint">階級は配点を10等分した得点範囲です。配点を入れると自動で変わります。</div>`;
+         `<div class="gap"></div><div class="hint">階級は配点を5等分した得点範囲です。配点を入れると自動で変わります。</div>`;
   }
   h += `<div class="tools">
     <button type="button" id="bSample">サンプル入力</button>
@@ -176,7 +180,7 @@ function renderTabs(){
 $("tabs").addEventListener("click", e=>{
   const b = e.target.closest("[data-t]"); if(!b) return;
   const t = b.dataset.t;
-  if(t==="add"){ if(S.secs.length<11){ S.secs.push(blank("大問"+S.secs.length,"")); S.active=S.secs.length-1; } }
+  if(t==="add"){ if(S.secs.length<11){ S.secs.push(blank("大問"+S.secs.length,"",5)); S.active=S.secs.length-1; } }
   else if(t==="del"){ const last = S.secs[S.secs.length-1];
     if(sumBins(last)===0 || confirm(last.name+"のデータを削除しますか？")){ S.secs.pop(); if(S.active>=S.secs.length) S.active=S.secs.length-1; } else return; }
   else S.active = Number(t);
@@ -221,7 +225,7 @@ function render(){
   $("stats").innerHTML = h;
   $("chartTitle").textContent = `${s.name}の度数分布（人数）` + (max && !all ? `　配点${max}点` : "");
 
-  draw(counts, ranges(max).map(r=>r.t), ave!==null&&max ? ave/max : null, ave, all ? s.tops.map(n).filter(v=>v!==null) : [], filled);
+  draw(counts, ranges(max, counts.length).map(r=>r.t), ave!==null&&max ? ave/max : null, ave, all ? s.tops.map(n).filter(v=>v!==null) : [], filled);
   save();
 }
 
@@ -230,7 +234,7 @@ function draw(counts, labels, avgFrac, ave, tops, filled){
   const peak = Math.max(0,...counts);
   const yMax = Math.max(5, Math.ceil(peak/5)*5);
   const step = yMax<=10 ? 1 : yMax<=30 ? 5 : Math.ceil(yMax/6/5)*5;
-  const bw = pw/10; let s = "";
+  const nb = counts.length, bw = pw/nb; let s = "";
   for(let v=0; v<=yMax; v+=step){
     const y = T+ph-v/yMax*ph;
     s += `<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="#e6e9f2"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#6b7491">${v}</text>`;
@@ -266,8 +270,8 @@ function sample(){
   const s = cur(), all = S.active===0;
   const T = n(S.total) || 40; S.total = String(T); $("total").value = T;
   if(!all && !n(s.max)) s.max = "20";
-  const w = [1,2,4,5,7,8,6,4,2,1], sw = w.reduce((a,b)=>a+b,0);
-  let left = T; s.bins = w.map((x,i)=>{ const c = i===9 ? left : Math.round(x/sw*T); left -= c; return String(Math.max(0,c)); });
+  const w = all ? [1,2,4,5,7,8,6,4,2,1] : [2,5,8,5,2], nb = w.length, sw = w.reduce((a,b)=>a+b,0);
+  let left = T; s.bins = w.map((x,i)=>{ const c = i===nb-1 ? left : Math.round(x/sw*T); left -= c; return String(Math.max(0,c)); });
   const m = all ? 100 : n(s.max);
   s.ave = String(Math.round(m*0.55*10)/10);
   if(all) s.tops = [98,95,92,91,88].map(String);
