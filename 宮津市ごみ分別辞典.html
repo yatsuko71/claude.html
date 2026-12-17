@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宮津市 ごみ分別辞典</title>
+<style>
+  :root{
+    --bg: #EEF3F1;
+    --panel: #FFFFFF;
+    --ink: #1E2624;
+    --ink-soft: #55625D;
+    --line: #D9E2DE;
+    --accent-sea: #1F6E8C;
+    --accent-sea-deep: #124C64;
+
+    --c-moyasu: #F4C10F;
+    --c-moyasu-ink: #3A2C00;
+    --c-moyasanai: #D6483D;
+    --c-moyasanai-ink: #FFF5F3;
+    --c-plastic: #2E6FEC;
+    --c-plastic-ink: #F3F7FF;
+    --c-kami: #E8822E;
+    --c-kami-ink: #FFF7F0;
+    --c-sonota: #2E9E6D;
+    --c-sonota-ink: #F0FFF8;
+    --c-ogata: #8B6F47;
+    --c-ogata-ink: #FFF9F0;
+    --c-yugai: #E0A100;
+    --c-yugai-ink: #3A2C00;
+    --c-shori: #4B4F58;
+    --c-shori-ink: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 48px;
+  }
+
+  a { color: inherit; }
+
+  header.top{
+    background: linear-gradient(135deg, var(--accent-sea-deep), var(--accent-sea) 60%, #2E9E6D 130%);
+    color: #fff;
+    padding: 22px 18px 20px;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 0 6px 18px rgba(18,76,100,0.18);
+  }
+  header.top .eyebrow{
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+    margin: 0 0 4px;
+    font-weight: 600;
+  }
+  header.top h1{
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  header.top p.sub{
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.92;
+  }
+
+  .wrap{ max-width: 640px; margin: 0 auto; padding: 0 14px; }
+
+  .search-box{
+    margin-top: 16px;
+    position: relative;
+  }
+  .search-box input{
+    width: 100%;
+    font-size: 17px;
+    padding: 14px 44px 14px 16px;
+    border-radius: 14px;
+    border: none;
+    outline: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  }
+  .search-box .clear-btn{
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: #dde3e1;
+    color: #55625D;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 15px;
+    cursor: pointer;
+    display: none;
+  }
+  .search-box .clear-btn.show{ display:block; }
+
+  nav.tabs{
+    display: flex;
+    gap: 6px;
+    margin: 14px auto 0;
+    max-width: 640px;
+    padding: 0 14px;
+    overflow-x: auto;
+  }
+  nav.tabs button{
+    flex: 1;
+    min-width: 84px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  nav.tabs button.active{
+    background: var(--accent-sea-deep);
+    color: #fff;
+    border-color: var(--accent-sea-deep);
+  }
+
+  section.view{ display:none; margin-top: 14px; }
+  section.view.active{ display:block; }
+
+  .kana-row{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 14px;
+  }
+  .kana-row button{
+    flex: 1 0 8%;
+    min-width: 30px;
+    padding: 8px 0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-sea-deep);
+    cursor: pointer;
+  }
+  .kana-row button.active{
+    background: var(--accent-sea-deep);
+    color: #fff;
+  }
+
+  .cat-filter{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .cat-chip{
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    opacity: 0.55;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .cat-chip.on{ opacity: 1; border-color: rgba(0,0,0,0.35); }
+
+  .hint{
+    color: var(--ink-soft);
+    font-size: 13px;
+    text-align: center;
+    padding: 30px 10px;
+  }
+  .hint b{ color: var(--ink); }
+
+  .result-count{
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0 2px 8px;
+  }
+
+  ul.item-list{ list-style:none; margin:0; padding:0; }
+  .section-head{
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent-sea-deep);
+    margin: 18px 2px 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--line);
+  }
+  .section-head:first-child{ margin-top: 2px; }
+
+  li.item-card{
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(30,38,36,0.06);
+    border: 1px solid var(--line);
+  }
+  .item-name{
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .badge-row{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px 4px 8px;
+    border-radius: 999px;
+    line-height: 1.3;
+  }
+  .badge .knot{
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.55;
+    flex: none;
+  }
+  .advice{
+    font-size: 13px;
+    color: var(--ink-soft);
+    padding-top: 4px;
+    border-top: 1px dashed var(--line);
+    margin-top: 2px;
+  }
+  .advice:empty{ display:none; }
+
+  /* rules tab */
+  .rule-card{
+    background: var(--panel);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+  }
+  .rule-card h3{
+    margin: 0 0 8px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rule-card h3 .bagchip{
+    display:inline-block;
+    width: 20px; height: 16px;
+    border-radius: 5px 5px 3px 3px;
+    position: relative;
+  }
+  .rule-card p{ margin: 4px 0; font-size: 13.5px; color: var(--ink-soft); }
+  .rule-card p b{ color: var(--ink); }
+
+  .basic-note{
+    background: #FFF7E6;
+    border: 1px solid #F0DDA6;
+    color: #6b4e00;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  h2.subhead{
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--accent-sea-deep);
+    margin: 22px 2px 10px;
+  }
+  h2.subhead:first-child{ margin-top: 4px; }
+
+  /* fee list */
+  li.fee-card{
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+  }
+  .fee-name{ font-size: 15.5px; font-weight: 800; margin-bottom: 6px; }
+  .fee-price-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .fee-price{
+    background: #F1EBE0;
+    color: var(--c-ogata);
+    font-weight: 800;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .fee-price .lbl{ font-weight: 600; color: var(--ink-soft); margin-right: 4px; }
+  .fee-note{ font-size:12px; color:var(--ink-soft); margin-top:6px; }
+
+  /* steps */
+  ol.steps{ list-style:none; margin:0; padding:0; counter-reset: stepnum; }
+  ol.steps li{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px 14px 52px;
+    margin-bottom: 10px;
+    position: relative;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  ol.steps li::before{
+    counter-increment: stepnum;
+    content: counter(stepnum);
+    position: absolute;
+    left: 14px; top: 14px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent-sea-deep);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps li b{ color: var(--ink); display:block; font-size:14.5px; margin-bottom:4px; }
+
+  /* schedule tables */
+  .sched-card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .sched-day{
+    display:inline-block;
+    background: var(--accent-sea-deep);
+    color:#fff;
+    font-size:12.5px;
+    font-weight:800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .sched-areas{ font-size: 13.5px; color: var(--ink); line-height:1.7; }
+  .sched-note{ font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+
+  /* faq accordion */
+  .faq-item{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .faq-q{
+    padding: 13px 40px 13px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+  .faq-q::after{
+    content: "+";
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: var(--accent-sea-deep);
+    font-weight: 400;
+  }
+  .faq-item.open .faq-q::after{ content: "−"; }
+  .faq-a{
+    display:none;
+    padding: 0 14px 14px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .faq-item.open .faq-a{ display:block; }
+
+  /* simple table for kaden */
+  table.kaden-table{
+    width:100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+  table.kaden-table th, table.kaden-table td{
+    padding: 8px 6px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+  table.kaden-table th{
+    background: #E4EEEC;
+    color: var(--accent-sea-deep);
+    font-size: 11.5px;
+  }
+  table.kaden-table tr:last-child td{ border-bottom:none; }
+
+  .info-card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .info-card h3{ margin:0 0 8px; font-size:15px; color:var(--ink); }
+  .info-card p{ margin: 4px 0; }
+  .info-card b{ color: var(--ink); }
+
+  .subtab-row{
+    display:flex;
+    gap:6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .subtab-row button{
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .subtab-row button.active{
+    background: #E4EEEC;
+    color: var(--accent-sea-deep);
+    border-color: var(--accent-sea-deep);
+  }
+  .subview{ display:none; }
+  .subview.active{ display:block; }
+
+  footer.foot{
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 26px;
+    padding: 0 20px;
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">宮津市「ごみ分別大辞典」より作成</p>
+    <h1>ごみ分別辞典 みやづ</h1>
+    <p class="sub">品目名を入れるだけで、出し方がすぐわかります。</p>
+    <div class="search-box">
+      <input id="searchInput" type="text" inputmode="search" placeholder="例：ペットボトル、乾電池、ソファー" autocomplete="off">
+      <button class="clear-btn" id="clearBtn">×</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button id="tabSearchBtn" class="active">品目で調べる</button>
+  <button id="tabOgataBtn">大型ごみ</button>
+  <button id="tabRulesBtn">分別の基本</button>
+  <button id="tabMoreBtn">収集日・困った時</button>
+</nav>
+
+<div class="wrap">
+
+  <section class="view active" id="viewSearch">
+    <div class="cat-filter" id="catFilter"></div>
+    <div class="kana-row" id="kanaRow"></div>
+    <div id="resultArea"></div>
+  </section>
+
+  <section class="view" id="viewOgata">
+    <div class="subtab-row">
+      <button class="sub-ogata active" data-sub="fee">品目別料金を調べる</button>
+      <button class="sub-ogata" data-sub="apply">出し方の手順</button>
+    </div>
+    <div class="subview active" id="subFee">
+      <div class="search-box" style="margin-top:0;">
+        <input id="feeSearchInput" type="text" inputmode="search" placeholder="例：たんす、自転車、ベッド" autocomplete="off" style="box-shadow:0 1px 3px rgba(0,0,0,0.12); background:#fff;">
+      </div>
+      <p class="result-count" id="feeCount" style="margin-top:10px;"></p>
+      <div id="feeArea"></div>
+    </div>
+    <div class="subview" id="subApply">
+      <div id="applyArea"></div>
+    </div>
+  </section>
+
+  <section class="view" id="viewRules">
+    <div class="basic-note">
+      ごみは<b>収集当日の朝8時30分まで</b>に、決められた集積所へ。前日出しは動物にごみを荒らされる原因になります。<br>
+      指定袋の口はしっかり結び、<b>二重袋（レジ袋などに入れたまま出すこと）は不可</b>。1回に出せる量は1家庭10袋までです。
+    </div>
+    <div id="rulesArea"></div>
+    <h2 class="subhead">よくある質問</h2>
+    <div id="faqArea"></div>
+  </section>
+
+  <section class="view" id="viewMore">
+    <div class="subtab-row">
+      <button class="sub-more active" data-sub="schedule">収集曜日（地区別）</button>
+      <button class="sub-more" data-sub="yugai">有害ごみ回収場所</button>
+      <button class="sub-more" data-sub="kaden">家電・パソコン</button>
+      <button class="sub-more" data-sub="direct">直接搬入</button>
+    </div>
+    <div class="subview active" id="subSchedule">
+      <div class="search-box" style="margin-top:0;">
+        <input id="areaSearchInput" type="text" inputmode="search" placeholder="お住まいの地区名を入力（例：波路、栗田地区）" autocomplete="off" style="box-shadow:0 1px 3px rgba(0,0,0,0.12); background:#fff;">
+      </div>
+      <div id="areaSuggest" style="margin-top:8px;"></div>
+      <div id="areaResult"></div>
+      <div style="text-align:center;margin:18px 0 8px;">
+        <button id="toggleFullScheduleBtn" style="border:none;background:none;color:var(--accent-sea-deep);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;">曜日ごとの一覧をすべて見る</button>
+      </div>
+      <div id="fullScheduleArea" style="display:none;"></div>
+    </div>
+    <div class="subview" id="subYugai"></div>
+    <div class="subview" id="subKaden"></div>
+    <div class="subview" id="subDirect"></div>
+  </section>
+
+</div>
+
+<footer class="foot">
+  出典：宮津市「ごみ分別大辞典」（令和6年11月改正版）。最新情報は宮津市ホームページでご確認ください。
+</footer>
+
+<script>
+const ITEMS = [{"n":"アームスタンド","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"あ"},{"n":"アイスノン（保冷まくら）","m":["moyasanai"],"a":"","s":"あ"},{"n":"アイスピック","m":["moyasanai"],"a":"刃の部分を紙、布で巻いて出す","s":"あ"},{"n":"アイロン","m":["moyasanai"],"a":"","s":"あ"},{"n":"アイロン台","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"あ"},{"n":"あきかん（飲食用）","m":["sonota"],"a":"アルミ缶・スチール缶の区分けは不要","s":"あ"},{"n":"あきかん（飲食用以外）","m":["moyasanai"],"a":"","s":"あ"},{"n":"あきびん（飲食用・化粧品）","m":["sonota"],"a":"色で分ける","s":"あ"},{"n":"あきびん（上記以外）","m":["moyasanai"],"a":"","s":"あ"},{"n":"アコーディオンカーテン","m":["ogata"],"a":"","s":"あ"},{"n":"足拭きマット","m":["moyasu"],"a":"50㎝以下に切断","s":"あ"},{"n":"畦（あぜ）シート","m":["moyasanai"],"a":"50㎝以下に切断 農業用は販売店にご相談ください","s":"あ"},{"n":"アタッシュケース","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"あ"},{"n":"アダプター","m":["moyasanai"],"a":"","s":"あ"},{"n":"油（食用）","m":["moyasu"],"a":"固めるか新聞紙に吸わせて出す 廃油回収容器を利用する","s":"あ"},{"n":"油（食用以外）","m":["shori"],"a":"販売店にご相談ください","s":"あ"},{"n":"油紙","m":["moyasu"],"a":"","s":"あ"},{"n":"油とり紙","m":["moyasu"],"a":"","s":"あ"},{"n":"油ねんど","m":["moyasu"],"a":"","s":"あ"},{"n":"雨カッパ","m":["moyasanai"],"a":"","s":"あ"},{"n":"雨樋（雨とい）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"あ"},{"n":"編み機","m":["ogata"],"a":"家庭用に限る","s":"あ"},{"n":"網戸","m":["ogata"],"a":"","s":"あ"},{"n":"網（ネット）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"あ"},{"n":"編み針","m":["moyasu","moyasanai"],"a":"素材により分別","s":"あ"},{"n":"洗いおけ","m":["moyasu","moyasanai"],"a":"素材により分別","s":"あ"},{"n":"アルカリ電池","m":["yugai"],"a":"","s":"あ"},{"n":"アルバム","m":["moyasu","moyasanai"],"a":"素材により分別","s":"あ"},{"n":"アルミカップ","m":["moyasanai"],"a":"","s":"あ"},{"n":"アルミガード（台所用）","m":["moyasanai"],"a":"","s":"あ"},{"n":"アルミ缶","m":["sonota"],"a":"","s":"あ"},{"n":"アルミコーティング袋（菓子・レトルト食品など）","m":["plastic"],"a":"","s":"あ"},{"n":"アルミサッシ戸","m":["ogata"],"a":"","s":"あ"},{"n":"アルミのふた","m":["moyasanai"],"a":"アルミ表示のあるもの","s":"あ"},{"n":"アルミホイル（台所用）","m":["moyasanai"],"a":"","s":"あ"},{"n":"アルミ容器","m":["moyasanai"],"a":"","s":"あ"},{"n":"泡立器（手動）","m":["moyasanai"],"a":"","s":"あ"},{"n":"泡立機（電動）","m":["moyasanai"],"a":"","s":"あ"},{"n":"あんか","m":["moyasanai"],"a":"","s":"あ"},{"n":"安全靴","m":["moyasanai"],"a":"","s":"あ"},{"n":"安全ピン","m":["moyasanai"],"a":"","s":"あ"},{"n":"アンテナ（テレビ・ラジオ用等）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"あ"},{"n":"アンプ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"あ"},{"n":"あんま機","m":["moyasanai","ogata"],"a":"できるだけ販売店にご相談ください","s":"あ"},{"n":"生け花","m":["moyasu"],"a":"","s":"い"},{"n":"衣装ケース","m":["ogata"],"a":"","s":"い"},{"n":"椅子","m":["moyasu","moyasanai","ogata"],"a":"大きさ、素材により分別 指定袋に入らないものは大型ごみ","s":"い"},{"n":"板戸","m":["ogata"],"a":"","s":"い"},{"n":"板きれ、板の端材","m":["moyasu"],"a":"指定袋に入らないものは太さ20cm以下、長さ1m以下 に切って直接搬入してください","s":"い"},{"n":"一升びん","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収又は販売店へ","s":"い"},{"n":"一斗かん","m":["moyasanai"],"a":"使い切って下さい","s":"い"},{"n":"一輪差し","m":["moyasanai"],"a":"","s":"い"},{"n":"一輪車（遊具・運搬用）","m":["ogata"],"a":"","s":"い"},{"n":"糸","m":["moyasanai"],"a":"素材により分別 釣り糸は燃やさないごみ","s":"い"},{"n":"糸ようじ","m":["moyasanai"],"a":"","s":"い"},{"n":"井戸用ポンプ","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"い"},{"n":"鋳物鍋","m":["moyasanai"],"a":"","s":"い"},{"n":"イヤホン","m":["moyasanai"],"a":"","s":"い"},{"n":"衣類（古着）","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"い"},{"n":"衣類乾燥機","m":["shori"],"a":"家電販売店にご相談ください","s":"い"},{"n":"入れ歯","m":["moyasanai"],"a":"","s":"い"},{"n":"色鉛筆","m":["moyasu"],"a":"","s":"い"},{"n":"印鑑（はんこ）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"い"},{"n":"インクカートリッジ（ﾌﾟﾘﾝﾀｰ用）","m":["moyasanai"],"a":"販売店の回収ボックスを利用しましょう","s":"い"},{"n":"インクリボン","m":["moyasanai"],"a":"","s":"い"},{"n":"インターホン","m":["moyasanai"],"a":"","s":"い"},{"n":"インテリアライト","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"い"},{"n":"植木（剪定くず）","m":["moyasu"],"a":"指定袋に入らないものは太さ20cm以下、長さ1m以下 に切って直接搬入してください","s":"う"},{"n":"植木ばさみ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ 紙、布等で巻いて 指定袋に入れて出す","s":"う"},{"n":"植木鉢","m":["moyasanai"],"a":"土は取り除いてください","s":"う"},{"n":"植木用支柱","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"う"},{"n":"ウエットティッシュ","m":["moyasu"],"a":"","s":"う"},{"n":"浮き輪","m":["moyasanai"],"a":"","s":"う"},{"n":"腕時計","m":["moyasanai"],"a":"","s":"う"},{"n":"乳母車","m":["ogata"],"a":"","s":"う"},{"n":"羽毛布団","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"う"},{"n":"上敷き","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"う"},{"n":"うちわ","m":["moyasu","moyasanai"],"a":"素材により分別","s":"う"},{"n":"エアコン（一般家庭用）","m":["shori"],"a":"室外機を含む 家電販売店にご相談ください","s":"え"},{"n":"エアコン（壁埋込型）","m":["shori"],"a":"家電販売店にご相談ください","s":"え"},{"n":"液晶テレビ","m":["shori"],"a":"家電販売店にご相談ください","s":"え"},{"n":"SDカード","m":["moyasanai"],"a":"","s":"え"},{"n":"枝切りばさみ","m":["moyasanai","ogata"],"a":"刃を紙、布等で巻いて出す。指定袋に入らないもの は大型ごみ","s":"え"},{"n":"枝木・枝類","m":["moyasu"],"a":"指定袋に入らないものは太さ20cm以下、長さ1m以下 に切って直接搬入してください","s":"え"},{"n":"絵の具","m":["moyasanai"],"a":"","s":"え"},{"n":"FRP船","m":["shori"],"a":"ＦＲＰ船リサイクルセンター（TEL:03-5542-1202）にお 問合せください。","s":"え"},{"n":"絵筆","m":["moyasu","moyasanai"],"a":"素材により分別","s":"え"},{"n":"絵本","m":["moyasu"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"え"},{"n":"MDディスク","m":["moyasanai"],"a":"ケースも同じ","s":"え"},{"n":"MDプレイヤー","m":["moyasanai"],"a":"","s":"え"},{"n":"エレクトーン","m":["ogata"],"a":"","s":"え"},{"n":"延長コード","m":["moyasanai"],"a":"","s":"え"},{"n":"煙突","m":["ogata"],"a":"金属製のものに限る","s":"え"},{"n":"鉛筆","m":["moyasu"],"a":"","s":"え"},{"n":"鉛筆削（手動・電動）","m":["moyasanai"],"a":"","s":"え"},{"n":"ＬＰガスボンベ","m":["shori"],"a":"販売店にご相談ください","s":"え"},{"n":"塩ビパイプ","m":["moyasanai"],"a":"家庭から出る少量のものに限る","s":"え"},{"n":"オートバイ","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"お"},{"n":"オーブントースター","m":["moyasanai"],"a":"","s":"お"},{"n":"オーブンレンジ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"お"},{"n":"オアシス（吸水性スポンジ）","m":["moyasanai"],"a":"乾燥させて出す","s":"お"},{"n":"オイル（食用）","m":["moyasu"],"a":"固めるか新聞紙に吸わせて出す 廃油回収容器を利用する","s":"お"},{"n":"オイル（食用以外）","m":["shori"],"a":"販売店にご相談ください","s":"お"},{"n":"オイル缶","m":["moyasanai"],"a":"缶内のオイルを抜取り乾燥させて搬入","s":"お"},{"n":"オイルヒーター","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"お"},{"n":"応接セット","m":["ogata"],"a":"","s":"お"},{"n":"王冠","m":["moyasanai"],"a":"","s":"お"},{"n":"置き時計","m":["moyasanai"],"a":"","s":"お"},{"n":"桶","m":["moyasu","moyasanai","ogata"],"a":"素材により分別 指定袋に入らないものは大型ごみ","s":"お"},{"n":"押しピン","m":["moyasanai"],"a":"","s":"お"},{"n":"おしゃぶり","m":["moyasanai"],"a":"","s":"お"},{"n":"お玉（杓子）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"お"},{"n":"落ち葉","m":["moyasu"],"a":"10袋以上は直接搬入ごみ","s":"お"},{"n":"音の出る絵本","m":["moyasanai"],"a":"","s":"お"},{"n":"おまる","m":["moyasanai","ogata"],"a":"きれいに洗って出す 指定袋に入らないものは大型ごみ","s":"お"},{"n":"おむつ（紙おむつ）","m":["moyasu"],"a":"汚物は取り除く","s":"お"},{"n":"おむつカバー","m":["moyasu"],"a":"（※衛生面から焼却します）","s":"お"},{"n":"おもちゃ（玩具）","m":["moyasu","moyasanai","ogata","yugai"],"a":"大きさ、素材により分別 指定袋に入らないものは大型ごみ","s":"お"},{"n":"おもり（釣具）","m":["moyasanai"],"a":"","s":"お"},{"n":"折りたたみ傘","m":["moyasanai"],"a":"","s":"お"},{"n":"折りたたみ机","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"お"},{"n":"折りたたみ椅子","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"お"},{"n":"オルガン","m":["ogata"],"a":"","s":"お"},{"n":"おろしがね","m":["moyasanai"],"a":"","s":"お"},{"n":"温度計","m":["moyasanai","yugai"],"a":"水銀温度計は有害ごみ","s":"お"},{"n":"カーステレオ","m":["moyasanai"],"a":"","s":"か"},{"n":"ガーゼ","m":["moyasu"],"a":"","s":"か"},{"n":"カーテン","m":["moyasanai","ogata"],"a":"大型ごみで出す場合は結束して出す","s":"か"},{"n":"カーテンレール","m":["ogata"],"a":"","s":"か"},{"n":"カーナビゲーション","m":["moyasanai"],"a":"","s":"か"},{"n":"カーペット","m":["moyasanai","ogata"],"a":"大型ごみで出す場合は結束して出す","s":"か"},{"n":"カーボン紙","m":["moyasu"],"a":"","s":"か"},{"n":"カーラー","m":["moyasanai"],"a":"","s":"か"},{"n":"貝殻","m":["moyasu"],"a":"","s":"か"},{"n":"懐中電灯","m":["moyasanai"],"a":"","s":"か"},{"n":"買い物袋（レジ袋）","m":["plastic"],"a":"二重袋にはしない","s":"か"},{"n":"カイロ（使い捨て）","m":["moyasu"],"a":"完全に温度が下がってから出す","s":"か"},{"n":"カイロ（使い捨て以外）","m":["moyasanai"],"a":"燃料を抜いて出す","s":"か"},{"n":"鏡","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"鍵","m":["moyasanai"],"a":"","s":"か"},{"n":"学習机・椅子","m":["ogata"],"a":"","s":"か"},{"n":"拡大鏡（虫眼鏡）","m":["moyasanai"],"a":"","s":"か"},{"n":"額縁","m":["moyasu","moyasanai","ogata"],"a":"大きさ、素材により分別 指定袋に入らないものは大型ごみ","s":"か"},{"n":"家具類（たんす等）","m":["ogata"],"a":"","s":"か"},{"n":"掛軸","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"かけや（木製・ﾌﾟラ製）","m":["moyasu","moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"傘","m":["moyasanai"],"a":"袋からはみ出していても収集します","s":"か"},{"n":"菓子缶","m":["sonota"],"a":"アルミ缶・スチール缶の区分けは不要","s":"か"},{"n":"菓子器","m":["moyasu","moyasanai"],"a":"素材により分別","s":"か"},{"n":"加湿器","m":["moyasanai"],"a":"","s":"か"},{"n":"菓子袋（箱）","m":["plastic","kami"],"a":"マークにより分別","s":"か"},{"n":"ガス管（ゴム）","m":["moyasanai"],"a":"","s":"か"},{"n":"ガスボンベ","m":["shori"],"a":"販売店などに引取をお願いしてください。","s":"か"},{"n":"ガスコンロ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"ガスストーブ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"ガス風呂湯沸器（温水器）","m":["shori"],"a":"販売店などに引取をお願いしてください。","s":"か"},{"n":"ガスマット","m":["moyasanai"],"a":"","s":"か"},{"n":"ガス瞬間湯沸器","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"カセットコンロ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"カセットテープ","m":["moyasanai"],"a":"","s":"か"},{"n":"カセットデッキ","m":["moyasanai"],"a":"","s":"か"},{"n":"カセットボンベ","m":["yugai"],"a":"使い切って下さい","s":"か"},{"n":"固めた食用油","m":["moyasu"],"a":"","s":"か"},{"n":"カタログ類","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"か"},{"n":"型枠（番線・ボルト）","m":["shori"],"a":"","s":"か"},{"n":"カッターナイフ","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"か"},{"n":"カッパ（雨合羽）","m":["moyasanai"],"a":"","s":"か"},{"n":"カップラーメンの容器","m":["moyasu","plastic","kami"],"a":"マークや素材により分別","s":"か"},{"n":"かつら","m":["moyasu"],"a":"","s":"か"},{"n":"家庭用電化製品","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ（家電リサ法対象を除く）","s":"か"},{"n":"金網（調理用）","m":["moyasanai"],"a":"","s":"か"},{"n":"かなづち","m":["moyasanai"],"a":"","s":"か"},{"n":"加熱式たばこ","m":["moyasanai"],"a":"","s":"か"},{"n":"鞄（かばん）","m":["moyasanai"],"a":"","s":"か"},{"n":"花瓶","m":["moyasanai"],"a":"","s":"か"},{"n":"壁掛け時計","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"釜","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"鎌","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"か"},{"n":"髪（髪の毛）","m":["moyasu"],"a":"","s":"か"},{"n":"紙おむつ","m":["moyasu"],"a":"汚物は取り除く","s":"か"},{"n":"紙コップ","m":["moyasu"],"a":"","s":"か"},{"n":"紙皿","m":["moyasu"],"a":"","s":"か"},{"n":"カミソリ（替え刃を含む）","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"か"},{"n":"紙ねんど","m":["moyasu"],"a":"","s":"か"},{"n":"紙パック","m":["kami","sonota"],"a":"マークの有無により分別 毎月第1回目の資源ごみ 収集日に水洗いし、切り開き、結束して出す","s":"か"},{"n":"紙パック（掃除機用）","m":["moyasu"],"a":"","s":"か"},{"n":"ガム","m":["moyasu"],"a":"","s":"か"},{"n":"亀の子たわし","m":["moyasanai"],"a":"","s":"か"},{"n":"甕（かめ）大型の壺","m":["moyasanai"],"a":"指定袋に入らないものは大型ごみ","s":"か"},{"n":"カメラ・デジタルカメラ","m":["moyasanai"],"a":"","s":"か"},{"n":"カメラフィルム","m":["moyasanai"],"a":"","s":"か"},{"n":"蚊帳","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ 大型ごみで出す 場合は結束して出す","s":"か"},{"n":"カラオケ機器（家庭用）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ 家庭用に限る","s":"か"},{"n":"カラオケテープ（家庭用）","m":["moyasanai"],"a":"","s":"か"},{"n":"カラーボックス","m":["ogata"],"a":"","s":"か"},{"n":"ガラス","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ 紙、布等で巻いて 指定袋に入れて出す","s":"か"},{"n":"ガラスビン（飲食用・化粧品）","m":["sonota"],"a":"","s":"か"},{"n":"軽石","m":["moyasanai"],"a":"","s":"か"},{"n":"カレンダー","m":["moyasu","moyasanai"],"a":"金具等は燃やさないごみ","s":"か"},{"n":"革靴","m":["moyasanai"],"a":"","s":"か"},{"n":"革ジャンパー","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"か"},{"n":"皮むき器","m":["moyasanai"],"a":"","s":"か"},{"n":"換気扇","m":["moyasanai"],"a":"","s":"か"},{"n":"換気扇フィルター","m":["moyasanai"],"a":"","s":"か"},{"n":"缶（飲食用）","m":["sonota"],"a":"","s":"か"},{"n":"缶（飲食用以外）","m":["moyasanai"],"a":"","s":"か"},{"n":"缶切り器","m":["moyasanai"],"a":"","s":"か"},{"n":"玩具","m":["moyasu","moyasanai","ogata"],"a":"大きさ、素材により分別 指定袋に入らないものは大型ごみ","s":"か"},{"n":"乾燥剤（食品用）","m":["moyasu"],"a":"","s":"か"},{"n":"乾電池","m":["yugai"],"a":"充電式電池を含む","s":"か"},{"n":"かんな","m":["moyasanai"],"a":"","s":"か"},{"n":"燗ポット（家電製品）","m":["moyasanai"],"a":"","s":"か"},{"n":"キーボード（楽器）","m":["ogata"],"a":"","s":"き"},{"n":"キーボード（パソコン用）","m":["moyasanai"],"a":"","s":"き"},{"n":"キーホルダー","m":["moyasanai"],"a":"","s":"き"},{"n":"木くず","m":["moyasu"],"a":"指定袋に入らないものは、太さ20cm以下、長さ1m以 下に切って直接搬入してください","s":"き"},{"n":"義手・義足","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"き"},{"n":"ギター","m":["ogata"],"a":"","s":"き"},{"n":"キッチンペーパー","m":["moyasu"],"a":"","s":"き"},{"n":"木づち","m":["moyasu"],"a":"","s":"き"},{"n":"着物","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"き"},{"n":"脚立","m":["ogata"],"a":"","s":"き"},{"n":"キャップ（金属・ｺﾙｸ・ﾌﾟﾗ製）","m":["moyasanai"],"a":"","s":"き"},{"n":"急須","m":["moyasanai"],"a":"","s":"き"},{"n":"牛乳パック","m":["sonota"],"a":"毎月第1回目の資源ごみの収集日に水洗いし、切り 開き、結束して出す","s":"き"},{"n":"牛乳びん","m":["sonota"],"a":"販売店に返却しましょう","s":"き"},{"n":"給油ポンプ","m":["moyasanai"],"a":"","s":"き"},{"n":"強化耐熱ガラス鍋","m":["moyasanai"],"a":"","s":"き"},{"n":"鏡台（ドレッサー）","m":["ogata"],"a":"","s":"き"},{"n":"魚箱（木製）","m":["moyasu"],"a":"指定袋に入らないものは、太さ20cm以下、長さ1m以 下に切って直接搬入してください","s":"き"},{"n":"魚箱（発泡スチロール）","m":["sonota"],"a":"４個まで。結束して出す。５個以上は直接搬入","s":"き"},{"n":"きり","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"き"},{"n":"禁煙パイプ","m":["moyasanai"],"a":"","s":"き"},{"n":"金魚鉢","m":["moyasanai"],"a":"","s":"き"},{"n":"金庫（耐火）","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"き"},{"n":"金庫（手提げ）","m":["moyasanai"],"a":"","s":"き"},{"n":"クーラー（エアコン）","m":["shori"],"a":"室外機を含む 家電販売店にご相談ください","s":"く"},{"n":"クーラーボックス","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"く"},{"n":"空気入れ","m":["moyasanai"],"a":"","s":"く"},{"n":"空気清浄器","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"く"},{"n":"釘","m":["moyasanai"],"a":"紙、布等で巻いて出す","s":"く"},{"n":"草","m":["moyasu"],"a":"土は取り除き、指定袋に入れて出す 指定袋大10袋以上は直接搬入ごみ","s":"く"},{"n":"草刈かま","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"く"},{"n":"草刈機","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"く"},{"n":"草刈機の刃","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"く"},{"n":"くさり（チェーン）","m":["moyasanai"],"a":"","s":"く"},{"n":"串","m":["moyasu","moyasanai"],"a":"素材により分別","s":"く"},{"n":"櫛","m":["moyasu","moyasanai"],"a":"素材により分別","s":"く"},{"n":"薬（家庭用常備薬）","m":["moyasu"],"a":"","s":"く"},{"n":"薬びん（飲み薬用）","m":["sonota"],"a":"空にして出す","s":"く"},{"n":"薬袋","m":["moyasu"],"a":"","s":"く"},{"n":"果物かご","m":["moyasu","moyasanai","plastic","kami"],"a":"素材により分別","s":"く"},{"n":"果物ネット","m":["moyasanai","plastic"],"a":"マークの有無により分別","s":"く"},{"n":"口紅","m":["moyasanai"],"a":"","s":"く"},{"n":"靴（シューズ）","m":["moyasanai"],"a":"","s":"く"},{"n":"クッキングスケール","m":["moyasanai"],"a":"","s":"く"},{"n":"靴下（ソックス）","m":["moyasu"],"a":"","s":"く"},{"n":"クッション","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"く"},{"n":"靴袋（靴入れ）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"く"},{"n":"靴べら","m":["moyasanai"],"a":"","s":"く"},{"n":"首輪","m":["moyasanai"],"a":"","s":"く"},{"n":"熊手","m":["moyasu","moyasanai","ogata"],"a":"大きさ、素材により分別 指定袋に入らないものは大型ごみ","s":"く"},{"n":"クリーニングの包装","m":["moyasanai"],"a":"","s":"く"},{"n":"クリップ","m":["moyasanai"],"a":"","s":"く"},{"n":"車椅子","m":["ogata"],"a":"電動式は販売店又は再製品化事業者にご相談下さい","s":"く"},{"n":"クレヨン","m":["moyasu"],"a":"","s":"く"},{"n":"グローブ","m":["moyasanai"],"a":"","s":"く"},{"n":"グローランプ球","m":["moyasanai"],"a":"","s":"く"},{"n":"鍬（くわ）","m":["ogata"],"a":"","s":"く"},{"n":"軍手","m":["moyasu"],"a":"","s":"く"},{"n":"毛","m":["moyasu"],"a":"","s":"け"},{"n":"ケース（CD・MD・ｶｾｯﾄﾃｰﾌﾟ・ﾋﾞﾃﾞｵﾃｰﾌﾟ）","m":["moyasanai"],"a":"","s":"け"},{"n":"ゲートボールの玉","m":["moyasanai"],"a":"","s":"け"},{"n":"ゲートボールのスティック","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"け"},{"n":"ゲーム機器（家庭用）","m":["moyasanai"],"a":"","s":"け"},{"n":"ゲームソフト","m":["moyasanai"],"a":"","s":"け"},{"n":"蛍光灯（蛍光管）","m":["yugai"],"a":"","s":"け"},{"n":"蛍光灯(照明器具)のかさ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"け"},{"n":"携帯電話","m":["moyasanai"],"a":"販売店に返却しましょう","s":"け"},{"n":"毛糸","m":["moyasu"],"a":"","s":"け"},{"n":"計量はかり","m":["moyasanai"],"a":"","s":"け"},{"n":"計量スプーン","m":["moyasu","moyasanai"],"a":"素材により分別","s":"け"},{"n":"消しゴム","m":["moyasanai"],"a":"","s":"け"},{"n":"劇薬のびん","m":["shori"],"a":"販売店にご相談ください","s":"け"},{"n":"化粧品のびん","m":["sonota"],"a":"","s":"け"},{"n":"下駄","m":["moyasu","moyasanai"],"a":"素材により分別","s":"け"},{"n":"下駄箱","m":["ogata"],"a":"","s":"け"},{"n":"血圧計","m":["moyasanai","yugai"],"a":"水銀使用のものは有害ごみ 袋に入れて出す","s":"け"},{"n":"結束（PP）バンド","m":["moyasanai"],"a":"","s":"け"},{"n":"玄関敷物","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"け"},{"n":"玄関泥落しマット","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"け"},{"n":"剣山","m":["moyasanai"],"a":"紙、布等で巻いて出す","s":"け"},{"n":"剣道の防具","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"け"},{"n":"ゴーグル","m":["moyasanai"],"a":"","s":"こ"},{"n":"コースター","m":["moyasu","moyasanai"],"a":"素材により分別","s":"こ"},{"n":"コード（電気コード）","m":["moyasanai"],"a":"","s":"こ"},{"n":"コードリール","m":["moyasanai"],"a":"","s":"こ"},{"n":"コーヒーメーカー","m":["moyasanai"],"a":"","s":"こ"},{"n":"碁石","m":["moyasanai"],"a":"","s":"こ"},{"n":"耕耘機（こううんき）","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"こ"},{"n":"広告紙（ちらし）","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"こ"},{"n":"高周波治療器","m":["moyasanai"],"a":"","s":"こ"},{"n":"香水びん","m":["sonota"],"a":"","s":"こ"},{"n":"行李（こうり）","m":["moyasu","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"こ"},{"n":"氷枕","m":["moyasanai"],"a":"","s":"こ"},{"n":"小型ラジオ","m":["moyasanai"],"a":"","s":"こ"},{"n":"ござ","m":["moyasu","moyasanai","ogata"],"a":"大きさ、素材により分別 指定袋に入らないものは大型ごみ","s":"こ"},{"n":"こたつ・あんか（就寝用）","m":["moyasanai"],"a":"","s":"こ"},{"n":"こたつ（ホームこたつ）","m":["ogata"],"a":"こたつ板を含む","s":"こ"},{"n":"こたつ布団","m":["moyasanai","ogata"],"a":"大きさ、素材により分別 指定袋に入らないものは大型ごみ","s":"こ"},{"n":"コップ","m":["moyasu","moyasanai"],"a":"素材により分別","s":"こ"},{"n":"粉ミルクの缶","m":["sonota"],"a":"","s":"こ"},{"n":"碁盤","m":["moyasu","moyasanai","ogata"],"a":"大きさ、素材により分別 指定袋に入らないものは大型ごみ","s":"こ"},{"n":"ゴム手袋","m":["moyasanai"],"a":"","s":"こ"},{"n":"ゴムボート","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"こ"},{"n":"コピー機（家庭用）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"こ"},{"n":"コピー用紙","m":["sonota"],"a":"","s":"こ"},{"n":"米びつ","m":["moyasu","moyasanai","ogata"],"a":"大きさ、素材により分別 指定袋に入らないものは大型ごみ","s":"こ"},{"n":"米袋","m":["moyasu","plastic","kami"],"a":"素材により分別","s":"こ"},{"n":"ゴルフ用品（クラブ、バック）","m":["ogata"],"a":"","s":"こ"},{"n":"ゴルフボール","m":["moyasanai"],"a":"","s":"こ"},{"n":"コンタクトレンズ","m":["moyasanai"],"a":"","s":"こ"},{"n":"コンパクト","m":["moyasanai"],"a":"","s":"こ"},{"n":"コンパネ","m":["moyasu","ogata"],"a":"家庭から出る少量のものに限る","s":"こ"},{"n":"サーフボード","m":["shori"],"a":"販売店にご相談ください","s":"さ"},{"n":"座椅子","m":["ogata"],"a":"","s":"さ"},{"n":"サイドボード（水屋）","m":["ogata"],"a":"","s":"さ"},{"n":"裁縫箱","m":["moyasu","moyasanai"],"a":"素材により分別","s":"さ"},{"n":"サインペン","m":["moyasanai"],"a":"","s":"さ"},{"n":"酒瓶","m":["sonota"],"a":"フタは外してください","s":"さ"},{"n":"座卓","m":["ogata"],"a":"","s":"さ"},{"n":"サッカーボール","m":["moyasanai"],"a":"","s":"さ"},{"n":"雑誌類","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"さ"},{"n":"殺虫剤スプレー缶","m":["yugai"],"a":"使い切って下さい","s":"さ"},{"n":"座布団","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"さ"},{"n":"座布団カバー","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"さ"},{"n":"皿","m":["moyasanai"],"a":"","s":"さ"},{"n":"サラダボウル","m":["moyasanai"],"a":"","s":"さ"},{"n":"ざる類","m":["moyasu","moyasanai"],"a":"素材により分別","s":"さ"},{"n":"三脚","m":["moyasanai"],"a":"","s":"さ"},{"n":"サングラス","m":["moyasanai"],"a":"","s":"さ"},{"n":"サンダル","m":["moyasanai"],"a":"","s":"さ"},{"n":"残飯","m":["moyasu"],"a":"","s":"さ"},{"n":"三輪車（自転車を含む）","m":["ogata"],"a":"","s":"さ"},{"n":"ＣＤ(コンパクトデｲスク）","m":["moyasanai"],"a":"ケースも同じ","s":"し"},{"n":"ＣＤラジカセ","m":["moyasanai"],"a":"","s":"し"},{"n":"シーツ","m":["moyasanai"],"a":"","s":"し"},{"n":"シェーバー(カミソリ）","m":["moyasanai"],"a":"","s":"し"},{"n":"地下足袋","m":["moyasanai"],"a":"","s":"し"},{"n":"紙管（紙製）","m":["moyasu"],"a":"","s":"し"},{"n":"磁気マットレス","m":["ogata"],"a":"","s":"し"},{"n":"磁石","m":["moyasanai"],"a":"","s":"し"},{"n":"辞書・辞典","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"し"},{"n":"下着類","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"し"},{"n":"七輪","m":["moyasanai"],"a":"","s":"し"},{"n":"シップ薬","m":["moyasu"],"a":"","s":"し"},{"n":"漆器","m":["moyasu","moyasanai"],"a":"素材により分別","s":"し"},{"n":"自転車","m":["ogata"],"a":"","s":"し"},{"n":"自動車カバー","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"し"},{"n":"自動車部品","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"し"},{"n":"竹刀","m":["ogata"],"a":"","s":"し"},{"n":"シャープペン","m":["moyasanai"],"a":"","s":"し"},{"n":"写真","m":["moyasu"],"a":"","s":"し"},{"n":"しゃもじ","m":["moyasu","moyasanai"],"a":"素材により分別","s":"し"},{"n":"ジャッキ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"し"},{"n":"シャンデリア","m":["ogata"],"a":"","s":"し"},{"n":"シャンプー（容器）","m":["plastic"],"a":"ポンプ部分もプラスチック製容器包装","s":"し"},{"n":"ジューサー（ミキサー）","m":["moyasanai"],"a":"","s":"し"},{"n":"ジュースのふた","m":["moyasanai","plastic"],"a":"素材により分別","s":"し"},{"n":"じゅうたん","m":["moyasanai","ogata"],"a":"結束して出す","s":"し"},{"n":"充電器","m":["moyasanai"],"a":"","s":"し"},{"n":"充電式電池","m":["yugai"],"a":"","s":"し"},{"n":"柔道着","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"し"},{"n":"収納ケース","m":["moyasu","moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"し"},{"n":"瞬間湯沸し器","m":["moyasanai","ogata"],"a":"大きさにより分別","s":"し"},{"n":"シュレッダー機","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"し"},{"n":"シュレッダー紙","m":["moyasu"],"a":"","s":"し"},{"n":"消火器","m":["shori"],"a":"販売店にご相談ください","s":"し"},{"n":"定規","m":["moyasu","moyasanai"],"a":"素材により分別","s":"し"},{"n":"将棋駒","m":["moyasu","moyasanai"],"a":"素材により分別","s":"し"},{"n":"将棋盤","m":["moyasu","moyasanai","ogata"],"a":"大きさ、素材により分別","s":"し"},{"n":"焼却灰","m":["moyasu"],"a":"","s":"し"},{"n":"じょうご","m":["moyasanai"],"a":"","s":"し"},{"n":"消臭剤の容器","m":["plastic"],"a":"","s":"し"},{"n":"障子戸","m":["ogata"],"a":"ガラス付きも含む","s":"し"},{"n":"浄水器","m":["moyasanai"],"a":"","s":"し"},{"n":"消毒器（家庭用）","m":["moyasanai"],"a":"","s":"し"},{"n":"照明器具","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"し"},{"n":"じょうろ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"し"},{"n":"食品トレイ（発泡スチロール）","m":["sonota"],"a":"折り曲げてきれいに割れるもの","s":"し"},{"n":"食品トレイ（発泡スチロール以外）","m":["moyasanai","plastic","kami"],"a":"マークにより分別","s":"し"},{"n":"除湿器","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"し"},{"n":"除湿剤（ドライペット）","m":["plastic"],"a":"水は捨てて出す","s":"し"},{"n":"除草剤","m":["shori"],"a":"販売店にご相談ください","s":"し"},{"n":"食器洗い機","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"し"},{"n":"食器乾燥機","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"し"},{"n":"食器洗剤の容器","m":["plastic"],"a":"","s":"し"},{"n":"食器棚","m":["ogata"],"a":"","s":"し"},{"n":"シリカゲル（乾燥剤）","m":["moyasu"],"a":"","s":"し"},{"n":"シルバーカー","m":["ogata"],"a":"","s":"し"},{"n":"シロップの容器","m":["plastic"],"a":"","s":"し"},{"n":"人工芝（家庭用）","m":["moyasanai"],"a":"","s":"し"},{"n":"人工バラン","m":["moyasanai"],"a":"","s":"し"},{"n":"新聞紙（広告含む）","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"し"},{"n":"吸い殻","m":["moyasu"],"a":"","s":"す"},{"n":"スーツ","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"す"},{"n":"スーツケース","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"す"},{"n":"水銀灯（球）","m":["yugai"],"a":"","s":"す"},{"n":"水槽","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"す"},{"n":"水中眼鏡","m":["moyasanai"],"a":"","s":"す"},{"n":"水筒","m":["moyasanai"],"a":"","s":"す"},{"n":"水稲育苗箱","m":["shori"],"a":"販売店にご相談ください","s":"す"},{"n":"水道蛇口","m":["moyasanai"],"a":"","s":"す"},{"n":"炊飯器・炊飯ジャー","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"す"},{"n":"スカート類","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"す"},{"n":"姿見","m":["ogata"],"a":"","s":"す"},{"n":"スキー板","m":["ogata"],"a":"","s":"す"},{"n":"スキーウエア","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"す"},{"n":"スキー靴","m":["moyasanai"],"a":"","s":"す"},{"n":"スキーストック","m":["ogata"],"a":"","s":"す"},{"n":"スクーター","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"す"},{"n":"スケート靴","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"す"},{"n":"スケートボード","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"す"},{"n":"スケール（台所用）","m":["moyasanai"],"a":"","s":"す"},{"n":"スケール（ものさし）","m":["moyasu","moyasanai"],"a":"","s":"す"},{"n":"スコップ","m":["ogata"],"a":"","s":"す"},{"n":"硯（すずり）","m":["moyasanai"],"a":"","s":"す"},{"n":"すだれ","m":["ogata"],"a":"結束して出す","s":"す"},{"n":"スタンドミラー","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"す"},{"n":"スタンプ","m":["moyasanai"],"a":"","s":"す"},{"n":"スタンプ台","m":["moyasanai"],"a":"","s":"す"},{"n":"スチール製整理棚","m":["ogata"],"a":"","s":"す"},{"n":"ステレオ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"す"},{"n":"ストーブ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ 油を抜いて出す","s":"す"},{"n":"ストッキング","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"す"},{"n":"ストロー","m":["moyasu","moyasanai"],"a":"素材により分別","s":"す"},{"n":"ストップウォッチ","m":["moyasanai"],"a":"","s":"す"},{"n":"スノーダンプ","m":["ogata"],"a":"","s":"す"},{"n":"スノーボード","m":["ogata"],"a":"","s":"す"},{"n":"すのこ","m":["moyasu","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"す"},{"n":"スパイクシューズ","m":["moyasanai"],"a":"","s":"す"},{"n":"スパナ","m":["moyasanai"],"a":"小型のものに限る","s":"す"},{"n":"スピーカー","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"す"},{"n":"スプーン","m":["moyasu","moyasanai"],"a":"素材により分別","s":"す"},{"n":"スプリング入りの家具等","m":["shori"],"a":"","s":"す"},{"n":"スプリング入りマットレス","m":["shori"],"a":"","s":"す"},{"n":"スプレー缶","m":["yugai"],"a":"使い切って、穴をあけて下さい","s":"す"},{"n":"滑り台（家庭用玩具）（幼児用）","m":["ogata"],"a":"","s":"す"},{"n":"ズボンプレッサー","m":["ogata"],"a":"","s":"す"},{"n":"ズボン類","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"す"},{"n":"スポンジ","m":["moyasanai"],"a":"","s":"す"},{"n":"スマートホン","m":["moyasanai"],"a":"","s":"す"},{"n":"スリッパ","m":["moyasanai"],"a":"","s":"す"},{"n":"炭","m":["moyasu"],"a":"","s":"す"},{"n":"すり鉢","m":["moyasanai"],"a":"","s":"す"},{"n":"生花","m":["moyasu"],"a":"","s":"せ"},{"n":"整髪料容器","m":["moyasanai","plastic","sonota"],"a":"素材により分別","s":"せ"},{"n":"精米機","m":["ogata"],"a":"家庭用のものに限る","s":"せ"},{"n":"生理用品","m":["moyasu"],"a":"","s":"せ"},{"n":"蒸篭（せいろ）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"せ"},{"n":"石油ストーブ","m":["ogata"],"a":"油を抜いて出すこと","s":"せ"},{"n":"石油ポンプ","m":["moyasanai"],"a":"","s":"せ"},{"n":"セーター","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"せ"},{"n":"せっけん","m":["moyasu"],"a":"","s":"せ"},{"n":"瀬戸物","m":["moyasanai"],"a":"","s":"せ"},{"n":"背広","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"せ"},{"n":"洗剤容器","m":["plastic"],"a":"","s":"せ"},{"n":"洗濯機","m":["shori"],"a":"家電販売店にご相談ください","s":"せ"},{"n":"洗濯機の排水ホース","m":["moyasanai"],"a":"","s":"せ"},{"n":"洗濯ばさみ","m":["moyasanai"],"a":"","s":"せ"},{"n":"洗濯物干し竿","m":["ogata"],"a":"長さ4ｍ以下 5本まで","s":"せ"},{"n":"洗濯用乾燥機","m":["shori"],"a":"販売店にご相談ください","s":"せ"},{"n":"剪定くず","m":["moyasu"],"a":"指定袋に入らないものは太さ20cm以下、長さ1m以下 に切って直接搬入してください","s":"せ"},{"n":"剪定はさみ","m":["moyasanai","ogata"],"a":"刃は布や紙でくるんでください 指定袋に入らないものは大型ごみ","s":"せ"},{"n":"栓抜き","m":["moyasanai"],"a":"","s":"せ"},{"n":"扇風機","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"せ"},{"n":"洗面器","m":["moyasanai"],"a":"","s":"せ"},{"n":"ソーイングボックス","m":["moyasanai"],"a":"","s":"そ"},{"n":"ソーラー温水器","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"そ"},{"n":"造花","m":["moyasanai"],"a":"","s":"そ"},{"n":"双眼鏡","m":["moyasanai"],"a":"","s":"そ"},{"n":"掃除機（家庭用）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"そ"},{"n":"装飾品","m":["moyasanai"],"a":"","s":"そ"},{"n":"ぞうり","m":["moyasu","moyasanai"],"a":"わらぞうりは燃やすごみ","s":"そ"},{"n":"ソケット","m":["moyasanai"],"a":"","s":"そ"},{"n":"ソファー","m":["ogata"],"a":"","s":"そ"},{"n":"ソファー（スプリング入り）","m":["shori"],"a":"販売店または再商品化事業者にご相談ください","s":"そ"},{"n":"ソフトボール","m":["moyasanai"],"a":"","s":"そ"},{"n":"そり（子供用玩具）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"そ"},{"n":"そろばん","m":["moyasu","moyasanai"],"a":"素材により分別","s":"そ"},{"n":"体温計（電子）","m":["moyasanai"],"a":"","s":"た"},{"n":"体温計（水銀）","m":["yugai"],"a":"水銀が漏れ出ないようにビニール袋に入れて出す","s":"た"},{"n":"体重計","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"た"},{"n":"耐熱ガラス","m":["moyasanai"],"a":"","s":"た"},{"n":"タイプライター","m":["moyasanai"],"a":"","s":"た"},{"n":"タイヤ","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"た"},{"n":"タイヤチェーン","m":["moyasanai"],"a":"","s":"た"},{"n":"タイヤホイール","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"た"},{"n":"ダイレクトメール","m":["moyasu"],"a":"","s":"た"},{"n":"田植機","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"た"},{"n":"タオルケット","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"た"},{"n":"タオル類","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"た"},{"n":"卓上カレンダー","m":["moyasu","moyasanai"],"a":"金具、ケース等は素材により分別","s":"た"},{"n":"卓上コンロ","m":["moyasanai"],"a":"ガス缶は分別してください","s":"た"},{"n":"竹串","m":["moyasu"],"a":"","s":"た"},{"n":"たたみ","m":["ogata"],"a":"","s":"た"},{"n":"卓球台","m":["ogata"],"a":"","s":"た"},{"n":"卓球ラケット","m":["moyasu"],"a":"","s":"た"},{"n":"脱脂綿","m":["moyasu"],"a":"","s":"た"},{"n":"脱臭剤","m":["moyasanai"],"a":"薬剤は不可","s":"た"},{"n":"タッパー","m":["moyasanai"],"a":"","s":"た"},{"n":"タブレット端末","m":["moyasanai"],"a":"","s":"た"},{"n":"玉子パック","m":["plastic"],"a":"","s":"た"},{"n":"玉しゃくし","m":["moyasu","moyasanai"],"a":"素材により分別","s":"た"},{"n":"たらい","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"た"},{"n":"たわし類","m":["moyasu","moyasanai"],"a":"素材により分別","s":"た"},{"n":"単行本","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"た"},{"n":"タンス","m":["ogata"],"a":"","s":"た"},{"n":"段ボール","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"た"},{"n":"反物（家庭用）","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"た"},{"n":"地球儀","m":["moyasanai"],"a":"","s":"ち"},{"n":"チャイルドシート","m":["ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ち"},{"n":"茶器","m":["moyasanai"],"a":"","s":"ち"},{"n":"注射器（針含む）","m":["shori"],"a":"医療機関にご相談ください","s":"ち"},{"n":"茶碗","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ち"},{"n":"チラシ（広告紙）","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"ち"},{"n":"ちり紙","m":["moyasu"],"a":"","s":"ち"},{"n":"ちり取り","m":["moyasanai"],"a":"","s":"ち"},{"n":"チョーク","m":["moyasu"],"a":"","s":"ち"},{"n":"チューナー","m":["moyasanai"],"a":"","s":"ち"},{"n":"ちょうちん","m":["moyasu","moyasanai"],"a":"電球・コードは取り外してください 素材により分別","s":"ち"},{"n":"調味料の缶・瓶","m":["moyasu","moyasanai"],"a":"缶と瓶に分別してください 素材により分別","s":"ち"},{"n":"使い捨てカイロ","m":["moyasu"],"a":"完全に温度が下がってから出してください","s":"つ"},{"n":"使い捨てライター","m":["yugai"],"a":"使い切って下さい","s":"つ"},{"n":"机","m":["ogata"],"a":"","s":"つ"},{"n":"壺","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"つ"},{"n":"つまようじ","m":["moyasu"],"a":"","s":"つ"},{"n":"積み木","m":["moyasu","moyasanai"],"a":"素材により分別","s":"つ"},{"n":"爪切り","m":["moyasanai"],"a":"","s":"つ"},{"n":"釣り糸","m":["moyasanai"],"a":"針は取り除く （※破砕機に絡むため燃やさないごみ）","s":"つ"},{"n":"釣り竿","m":["moyasu","moyasanai","ogata"],"a":"素材により分別 指定袋に入らないものは大型ごみ","s":"つ"},{"n":"釣り針","m":["moyasanai"],"a":"紙、布等で巻いて出す","s":"つ"},{"n":"つけもの石（プラスチック）","m":["moyasanai","shori"],"a":"プラスチック素材のおもしは燃やさないごみ。 ※自然石の場合は処理できないごみになります。","s":"つ"},{"n":"DVD","m":["moyasanai"],"a":"ケースも同じ","s":"て"},{"n":"DVDプレーヤー","m":["moyasanai"],"a":"","s":"て"},{"n":"テーブル","m":["ogata"],"a":"","s":"て"},{"n":"テープ類","m":["moyasanai"],"a":"","s":"て"},{"n":"テーブルマット","m":["moyasanai"],"a":"","s":"て"},{"n":"テーブルクロス","m":["moyasanai"],"a":"","s":"て"},{"n":"テープレコーダー","m":["moyasanai"],"a":"","s":"て"},{"n":"Ｔ字型ひげ剃り","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"て"},{"n":"Ｔシャツ","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"て"},{"n":"低周波治療器","m":["moyasanai"],"a":"","s":"て"},{"n":"テッシュペーパー","m":["moyasu"],"a":"","s":"て"},{"n":"テッシュペーパーの箱","m":["kami"],"a":"","s":"て"},{"n":"手鏡","m":["moyasanai"],"a":"","s":"て"},{"n":"デジタルカメラ","m":["moyasanai"],"a":"","s":"て"},{"n":"デジタル血圧計","m":["moyasanai"],"a":"","s":"て"},{"n":"デスクマット","m":["moyasanai"],"a":"","s":"て"},{"n":"鉄アレイ","m":["moyasanai"],"a":"","s":"て"},{"n":"テニスボール","m":["moyasanai"],"a":"","s":"て"},{"n":"テニスラケット","m":["moyasanai"],"a":"","s":"て"},{"n":"電線","m":["moyasanai"],"a":"","s":"て"},{"n":"手袋","m":["moyasu","moyasanai"],"a":"素材により分別","s":"て"},{"n":"テレビ（液晶、プラズマ、ブラウン管）","m":["shori"],"a":"家電販売店にご相談ください","s":"て"},{"n":"テレビアンテナ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"て"},{"n":"テレビ台","m":["ogata"],"a":"","s":"て"},{"n":"テレホンカード","m":["moyasanai"],"a":"捨てずに回収団体に送付しましょう","s":"て"},{"n":"電気温水器","m":["shori"],"a":"販売店にご相談ください","s":"て"},{"n":"電気カーペット","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"て"},{"n":"電気カミソリ","m":["moyasanai"],"a":"","s":"て"},{"n":"電気コード","m":["moyasanai"],"a":"","s":"て"},{"n":"電気こたつ","m":["ogata"],"a":"","s":"て"},{"n":"電気スタンド","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"て"},{"n":"電気ストーブ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"て"},{"n":"電気ポット","m":["moyasanai"],"a":"","s":"て"},{"n":"電気毛布","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"て"},{"n":"電球","m":["moyasanai"],"a":"","s":"て"},{"n":"電球型蛍光灯","m":["yugai"],"a":"","s":"て"},{"n":"電子オルガン","m":["ogata"],"a":"","s":"て"},{"n":"電子血圧計","m":["moyasanai"],"a":"","s":"て"},{"n":"電子体温計","m":["moyasanai"],"a":"","s":"て"},{"n":"電子タバコ","m":["moyasanai"],"a":"","s":"て"},{"n":"電子ピアノ","m":["ogata"],"a":"","s":"て"},{"n":"電子レンジ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"て"},{"n":"電卓","m":["moyasanai"],"a":"","s":"て"},{"n":"デンタルフロス","m":["moyasanai"],"a":"","s":"て"},{"n":"電池","m":["yugai"],"a":"","s":"て"},{"n":"テント","m":["ogata","shori"],"a":"結束して出す キャンプ用以外は処理できないごみ","s":"て"},{"n":"電灯のかさ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"て"},{"n":"電動アシスト付自転車","m":["ogata"],"a":"できる限り販売店に出しましょう","s":"て"},{"n":"電動三輪車","m":["ogata"],"a":"できる限り販売店に出しましょう","s":"て"},{"n":"電動老人車","m":["ogata"],"a":"できる限り販売店に出しましょう","s":"て"},{"n":"電動のこぎり","m":["moyasanai","ogata"],"a":"","s":"て"},{"n":"電動歯ブラシ","m":["moyasanai"],"a":"","s":"て"},{"n":"天ぷら油","m":["moyasu"],"a":"固めるか新聞紙等に吸わせて出す 廃食用油回収容器を利用","s":"て"},{"n":"電話機（ファックス付も含む）","m":["moyasanai"],"a":"","s":"て"},{"n":"電話帳","m":["sonota"],"a":"","s":"て"},{"n":"トースター","m":["moyasanai"],"a":"","s":"と"},{"n":"ドアノブ","m":["moyasanai"],"a":"","s":"と"},{"n":"樋（とい）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"と"},{"n":"砥石","m":["moyasanai"],"a":"","s":"と"},{"n":"トイレブラシ","m":["moyasanai"],"a":"","s":"と"},{"n":"トイレ便座","m":["moyasanai"],"a":"","s":"と"},{"n":"陶磁器類","m":["moyasanai"],"a":"","s":"と"},{"n":"時計","m":["moyasanai"],"a":"","s":"と"},{"n":"戸棚","m":["ogata"],"a":"","s":"と"},{"n":"トタン","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"と"},{"n":"徳利（とっくり）","m":["moyasanai"],"a":"","s":"と"},{"n":"ドッジボール","m":["moyasanai"],"a":"","s":"と"},{"n":"土鍋","m":["moyasanai"],"a":"","s":"と"},{"n":"トナーカートリッジ（プリンター用）","m":["moyasanai"],"a":"販売店のリサイクルボックスを利用してください","s":"と"},{"n":"ドライバー（工具）","m":["moyasanai"],"a":"","s":"と"},{"n":"ドライヤー","m":["moyasanai"],"a":"","s":"と"},{"n":"ドラム缶","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"と"},{"n":"トランシーバー","m":["moyasanai"],"a":"","s":"と"},{"n":"塗料の缶（家庭用）","m":["moyasanai"],"a":"中身を使い切って出す （塗料は不可）","s":"と"},{"n":"塗料のスプレー缶","m":["yugai"],"a":"使い切って下さい","s":"と"},{"n":"トレイ（発泡スチロール）","m":["sonota"],"a":"","s":"と"},{"n":"トロフィー","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"と"},{"n":"どんぶり（鉢）","m":["moyasanai"],"a":"","s":"と"},{"n":"ナイフ類","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"な"},{"n":"苗箱","m":["shori"],"a":"販売店にご相談ください","s":"な"},{"n":"波板トタン","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"な"},{"n":"長靴","m":["moyasanai"],"a":"","s":"な"},{"n":"流し台（小型）","m":["ogata"],"a":"移動可能なもの （台所に設置してあるものは、処理できない）","s":"な"},{"n":"ナプキン（食事用）","m":["moyasu"],"a":"","s":"な"},{"n":"ナプキン（生理用品）","m":["moyasu"],"a":"（※衛生面から焼却します）","s":"な"},{"n":"鍋","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"な"},{"n":"生ごみ","m":["moyasu"],"a":"","s":"な"},{"n":"生ごみ処理機","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"な"},{"n":"荷造りひも","m":["moyasu","moyasanai"],"a":"素材により分別、50cm以下に切断する","s":"に"},{"n":"人形","m":["moyasu","moyasanai","ogata"],"a":"大きさ、素材により分別","s":"に"},{"n":"人形ケース","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"に"},{"n":"ぬいぐるみ","m":["moyasu","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ぬ"},{"n":"縫い針","m":["moyasanai"],"a":"紙、布等で巻いて出す","s":"ぬ"},{"n":"布くず（家庭系）","m":["moyasu"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"ぬ"},{"n":"ネガフィルム","m":["moyasanai"],"a":"","s":"ね"},{"n":"ネクタイ","m":["moyasanai"],"a":"","s":"ね"},{"n":"ネクタイピン","m":["moyasanai"],"a":"","s":"ね"},{"n":"ねじ","m":["moyasanai"],"a":"","s":"ね"},{"n":"ネックレス","m":["moyasanai"],"a":"","s":"ね"},{"n":"寝袋","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"ね"},{"n":"ねんど","m":["moyasanai"],"a":"","s":"ね"},{"n":"ネット（網）","m":["moyasanai"],"a":"","s":"ね"},{"n":"燃料タンク（金属・プラ製）","m":["moyasanai"],"a":"油を抜いて乾燥させて出しください","s":"ね"},{"n":"ノート","m":["moyasu"],"a":"","s":"の"},{"n":"ノート型パソコン","m":["shori"],"a":"PCリサイクル法対象品目 ※Ｐ20参照ください。","s":"の"},{"n":"農機具","m":["shori"],"a":"販売店にご相談ください","s":"の"},{"n":"農薬","m":["shori"],"a":"販売店にご相談ください","s":"の"},{"n":"農薬のびん","m":["shori"],"a":"販売店にご相談ください","s":"の"},{"n":"農薬の袋","m":["shori"],"a":"販売店にご相談ください","s":"の"},{"n":"のこぎり","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"の"},{"n":"のこぎり（電動）（家庭用）","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"の"},{"n":"のみ","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"の"},{"n":"のれん","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"の"},{"n":"バーベキューコンロ","m":["moyasanai"],"a":"カセットボンベに限る。使い切って穴をあけること","s":"は"},{"n":"バーベキュー用鉄板・金網","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"は"},{"n":"バーベキューセット","m":["moyasanai","ogata","shori"],"a":"指定袋に入らないものは大型ごみ ドラム缶を再利 用したものは処理できないごみ","s":"は"},{"n":"ハーモニカ","m":["moyasanai"],"a":"","s":"は"},{"n":"バール","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"は"},{"n":"バイク（単車）","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"は"},{"n":"灰皿","m":["moyasanai"],"a":"","s":"は"},{"n":"パイプいす","m":["ogata"],"a":"","s":"は"},{"n":"パイプベッド","m":["ogata"],"a":"","s":"は"},{"n":"パイプ（管）","m":["moyasanai"],"a":"","s":"は"},{"n":"廃油（食用油）","m":["moyasu"],"a":"固めるか新聞紙に吸わせて出す","s":"は"},{"n":"廃油（食用油以外）","m":["shori"],"a":"販売店にご相談ください","s":"は"},{"n":"バインダー（文房具）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"は"},{"n":"ハウス用ビニール","m":["shori"],"a":"販売店にご相談ください","s":"は"},{"n":"はがき","m":["moyasu"],"a":"","s":"は"},{"n":"袴（はかま）","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"は"},{"n":"はかり","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"は"},{"n":"白熱灯（電球）","m":["moyasanai"],"a":"","s":"は"},{"n":"バケツ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"は"},{"n":"羽子板","m":["moyasu"],"a":"","s":"は"},{"n":"ハサミ","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"は"},{"n":"箸（はし）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"は"},{"n":"箸置き","m":["moyasu","moyasanai"],"a":"素材により分別","s":"は"},{"n":"はしご","m":["ogata"],"a":"","s":"は"},{"n":"バスケットボール","m":["moyasanai"],"a":"","s":"は"},{"n":"バスタオル","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"は"},{"n":"パソコン","m":["shori"],"a":"PCリサイクル法対象品目 ※Ｐ20参照ください。","s":"は"},{"n":"パソコンディスプレイ","m":["shori"],"a":"PCリサイクル法対象品目 ※Ｐ20参照ください。","s":"は"},{"n":"旗","m":["moyasu","moyasanai","ogata"],"a":"素材により分別 指定袋に入らないものは大型ごみ","s":"は"},{"n":"はたき","m":["moyasu","moyasanai"],"a":"素材により分別","s":"は"},{"n":"鉢","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"は"},{"n":"バッグ","m":["moyasu","moyasanai"],"a":"素材により分別","s":"は"},{"n":"バッテリー","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"は"},{"n":"パチンコ台、パチスロ台","m":["ogata"],"a":"","s":"は"},{"n":"バット（スポーツ用）","m":["moyasanai"],"a":"袋からはみ出していても収集します","s":"は"},{"n":"バット（調理用）","m":["moyasanai"],"a":"","s":"は"},{"n":"バットケース（スポーツ用）","m":["moyasanai"],"a":"","s":"は"},{"n":"発泡スチロール","m":["sonota"],"a":"色が付いていても大丈夫です","s":"は"},{"n":"バドミントンはね（シャトル）","m":["moyasanai"],"a":"","s":"は"},{"n":"バドミントンラケット","m":["moyasanai"],"a":"","s":"は"},{"n":"花火","m":["moyasu"],"a":"湿らせて出す","s":"は"},{"n":"羽根布団","m":["ogata"],"a":"","s":"は"},{"n":"パネルヒーター","m":["ogata"],"a":"","s":"は"},{"n":"歯ブラシ","m":["moyasanai"],"a":"","s":"は"},{"n":"歯磨きチューブ","m":["plastic"],"a":"","s":"は"},{"n":"刃物類","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"は"},{"n":"針","m":["moyasanai"],"a":"刃の部分を紙、布等で巻いて出す","s":"は"},{"n":"針金","m":["moyasanai"],"a":"丸めて出す","s":"は"},{"n":"バレーボール","m":["moyasanai"],"a":"","s":"は"},{"n":"ハンガー","m":["moyasanai"],"a":"※洋服の販売とセットのものはプラスチック製容器包 装（プラマークで確認）","s":"は"},{"n":"はんこ（印鑑）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"は"},{"n":"飯ごう","m":["moyasanai"],"a":"","s":"は"},{"n":"半紙","m":["moyasu"],"a":"","s":"は"},{"n":"パンスト","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"は"},{"n":"絆創膏（ばんそうこう）","m":["moyasu"],"a":"","s":"は"},{"n":"バンド（ベルト）","m":["moyasanai"],"a":"","s":"は"},{"n":"ハンドルカバー","m":["moyasanai"],"a":"","s":"は"},{"n":"ハンマー（金づち）","m":["moyasanai"],"a":"","s":"は"},{"n":"ビー玉","m":["moyasanai"],"a":"","s":"ひ"},{"n":"ビーチパラソル","m":["ogata"],"a":"","s":"ひ"},{"n":"ビール缶","m":["sonota"],"a":"アルミ缶・スチール缶の区分けは不要","s":"ひ"},{"n":"ビールびん","m":["sonota"],"a":"販売店に返却しましょう","s":"ひ"},{"n":"ビールびんのふた","m":["moyasanai"],"a":"","s":"ひ"},{"n":"ピアノ","m":["shori"],"a":"販売店にご相談ください","s":"ひ"},{"n":"ピアニカ","m":["moyasanai"],"a":"","s":"ひ"},{"n":"魚籠（びく）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ひ"},{"n":"ひげそり","m":["moyasanai"],"a":"","s":"ひ"},{"n":"ビデオカメラ","m":["moyasanai"],"a":"","s":"ひ"},{"n":"ビデオデッキ","m":["moyasanai"],"a":"","s":"ひ"},{"n":"ビデオテープ","m":["moyasanai"],"a":"","s":"ひ"},{"n":"ビニールカッパ","m":["moyasanai"],"a":"","s":"ひ"},{"n":"ビニールシート","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ひ"},{"n":"ビニールハウス","m":["shori"],"a":"販売店にご相談ください","s":"ひ"},{"n":"ビニールホース","m":["moyasanai"],"a":"","s":"ひ"},{"n":"火箸","m":["moyasanai"],"a":"","s":"ひ"},{"n":"火鉢/七輪","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ひ"},{"n":"氷のう","m":["moyasanai"],"a":"","s":"ひ"},{"n":"肥料袋","m":["moyasu","moyasanai","plastic","kami"],"a":"素材、マークにより分別","s":"ひ"},{"n":"びん（飲食用、化粧品）","m":["sonota"],"a":"","s":"ひ"},{"n":"びん（上記以外のビン）","m":["moyasanai"],"a":"","s":"ひ"},{"n":"ピン球","m":["moyasanai"],"a":"","s":"ひ"},{"n":"ピンセット","m":["moyasanai"],"a":"","s":"ひ"},{"n":"便箋（びんせん）","m":["moyasu"],"a":"","s":"ひ"},{"n":"ファイル","m":["moyasu","moyasanai"],"a":"素材により分別 金具はその他のごみ","s":"ふ"},{"n":"ファックス（電話機付含む）","m":["moyasanai"],"a":"営業用のものは販売店または再商品化事業者にご 相談ください","s":"ふ"},{"n":"ファンヒーター","m":["moyasanai","ogata"],"a":"油を抜いて出す 指定袋に入らないものは大型ごみ","s":"ふ"},{"n":"フィルム（カメラ用）","m":["moyasanai"],"a":"","s":"ふ"},{"n":"封筒","m":["moyasu"],"a":"","s":"ふ"},{"n":"風鈴","m":["moyasanai"],"a":"","s":"ふ"},{"n":"笛","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ふ"},{"n":"フォーク","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ふ"},{"n":"服類","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"ふ"},{"n":"ふすま","m":["ogata"],"a":"","s":"ふ"},{"n":"ブックエンド","m":["moyasanai"],"a":"","s":"ふ"},{"n":"筆","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ふ"},{"n":"筆ペン","m":["moyasanai"],"a":"","s":"ふ"},{"n":"ふとん","m":["moyasanai","ogata"],"a":"燃やさないごみの場合は結束して出す。指定袋に入 らないものは大型ごみ","s":"ふ"},{"n":"ふとんカバー","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"ふ"},{"n":"ふとん乾燥機","m":["moyasanai"],"a":"","s":"ふ"},{"n":"ふとんたたき","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ふ"},{"n":"フライパン","m":["moyasanai"],"a":"","s":"ふ"},{"n":"ブラインド","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ふ"},{"n":"ぶらさがり健康器","m":["ogata"],"a":"","s":"ふ"},{"n":"ブラシ","m":["moyasanai"],"a":"","s":"ふ"},{"n":"プラスチック製紙管","m":["moyasanai"],"a":"","s":"ふ"},{"n":"プラモデル","m":["moyasanai"],"a":"","s":"ふ"},{"n":"フラワーポット","m":["moyasanai"],"a":"土は取り除く","s":"ふ"},{"n":"ぶらんこ（家庭用玩具）（幼児用）","m":["ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ふ"},{"n":"プランター","m":["moyasanai","ogata"],"a":"土は取り除く 指定袋に入らないものは大型ごみ","s":"ふ"},{"n":"プリンター","m":["moyasanai","ogata"],"a":"家庭用に限る トナーは除去。指定袋に入らないもの は大型ごみ","s":"ふ"},{"n":"ブルーシート","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ふ"},{"n":"ブルーレイレディスク","m":["moyasanai"],"a":"","s":"ふ"},{"n":"ブルーレイレコーダー","m":["moyasanai"],"a":"","s":"ふ"},{"n":"フロッピーディスク","m":["moyasanai"],"a":"","s":"ふ"},{"n":"風呂のふた","m":["ogata"],"a":"","s":"ふ"},{"n":"風呂マット（バスマット）","m":["moyasanai"],"a":"","s":"ふ"},{"n":"プロパンガスボンベ","m":["shori"],"a":"販売店にご相談ください","s":"ふ"},{"n":"文鎮","m":["moyasanai"],"a":"","s":"ふ"},{"n":"噴霧器","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ 動力式噴霧器を除く","s":"ふ"},{"n":"風呂敷","m":["moyasanai"],"a":"（※破砕機に絡むため燃やさないごみ）","s":"ふ"},{"n":"ヘアースプレーかん","m":["yugai"],"a":"使い切って、穴をあけて下さい","s":"へ"},{"n":"ヘアーバンド","m":["moyasu","moyasanai"],"a":"素材により分別","s":"へ"},{"n":"ヘアーブラシ","m":["moyasanai"],"a":"","s":"へ"},{"n":"ペットのふん・砂","m":["moyasu"],"a":"","s":"へ"},{"n":"ヘッドホン","m":["moyasanai"],"a":"","s":"へ"},{"n":"ペットボトル","m":["sonota"],"a":"ふたとラベルは取り外す","s":"へ"},{"n":"ペットボトルのふた、ラベル","m":["plastic"],"a":"","s":"へ"},{"n":"ベッド","m":["ogata"],"a":"","s":"へ"},{"n":"ベッドマット（スプリングなし）","m":["ogata"],"a":"","s":"へ"},{"n":"ベットマット（スプリング入り）","m":["shori"],"a":"販売店または再商品化事業者にご相談ください","s":"へ"},{"n":"ベニヤ板","m":["moyasu","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"へ"},{"n":"ベビー椅子","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"へ"},{"n":"ベビーカー","m":["ogata"],"a":"","s":"へ"},{"n":"ベビー用品","m":["moyasu","moyasanai","ogata"],"a":"大きさ素材により分別","s":"へ"},{"n":"ベビー用おまる","m":["moyasanai","ogata"],"a":"きれいに洗ってから出す 指定袋に入らないものは大型ごみ","s":"へ"},{"n":"ヘルスメーター","m":["moyasanai"],"a":"","s":"へ"},{"n":"ベルト（バンド）","m":["moyasanai"],"a":"","s":"へ"},{"n":"ヘルメット","m":["moyasanai"],"a":"","s":"へ"},{"n":"便座","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"へ"},{"n":"便座カバー","m":["moyasu"],"a":"","s":"へ"},{"n":"ベンチ","m":["ogata"],"a":"","s":"へ"},{"n":"ペンチ（工具）","m":["moyasanai"],"a":"","s":"へ"},{"n":"弁当箱","m":["moyasu","moyasanai"],"a":"食べ残しは取り除く 素材によって分別","s":"へ"},{"n":"弁当ガラ（コンビニ等）","m":["moyasanai","plastic","kami"],"a":"食べ残しは取り除く マークの有無により分別","s":"へ"},{"n":"ペン類","m":["moyasanai"],"a":"","s":"へ"},{"n":"ホース","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ポータブルトイレ","m":["ogata"],"a":"きれいに洗ってから出す","s":"ほ"},{"n":"ボードマーカー","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ボール（スポーツ用品）","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ボールケース","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ボールネット","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ボールペン","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ホイール（車両用）","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"ほ"},{"n":"ボイラー","m":["shori"],"a":"販売店又は再商品化事業者にご相談ください","s":"ほ"},{"n":"望遠鏡","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ほ"},{"n":"ほうき","m":["moyasu","moyasanai","ogata"],"a":"素材により分別 指定袋に入らないものは大型ごみ","s":"ほ"},{"n":"帽子","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ほ"},{"n":"宝石箱","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ほ"},{"n":"包装紙","m":["kami"],"a":"","s":"ほ"},{"n":"包丁","m":["moyasanai"],"a":"紙、布等で巻いて出す","s":"ほ"},{"n":"包丁とぎ器","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ボウル（調理用）","m":["moyasanai"],"a":"","s":"ほ"},{"n":"歩行器","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ほ"},{"n":"ポスター","m":["moyasu"],"a":"","s":"ほ"},{"n":"ボタン","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ボタン電池","m":["yugai"],"a":"","s":"ほ"},{"n":"補聴器","m":["moyasanai"],"a":"電池は取り除く","s":"ほ"},{"n":"ホッチキス（針含む）","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ポット","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ホットカーペット","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ。結束して出す","s":"ほ"},{"n":"ホットカーラー","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ホットプレート","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ほ"},{"n":"哺乳びん","m":["moyasanai"],"a":"","s":"ほ"},{"n":"ポリタンク","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ほ"},{"n":"ポリバケツ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ほ"},{"n":"ボルト","m":["moyasanai"],"a":"","s":"ほ"},{"n":"保冷剤","m":["moyasanai"],"a":"","s":"ほ"},{"n":"保冷枕（アイスノン）","m":["moyasanai"],"a":"","s":"ほ"},{"n":"盆（おぼん）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ほ"},{"n":"本立て（ブックエンド）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ほ"},{"n":"本棚","m":["ogata"],"a":"","s":"ほ"},{"n":"マーカー","m":["moyasanai"],"a":"","s":"ま"},{"n":"麻雀卓（家庭用）","m":["ogata"],"a":"","s":"ま"},{"n":"麻雀パイ、マット","m":["moyasanai"],"a":"","s":"ま"},{"n":"マイク","m":["moyasanai"],"a":"","s":"ま"},{"n":"巻尺","m":["moyasanai"],"a":"","s":"ま"},{"n":"まくら","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ま"},{"n":"まごの手","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ま"},{"n":"マジックペン","m":["moyasanai"],"a":"","s":"ま"},{"n":"マスク","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ま"},{"n":"窓ガラス","m":["moyasanai"],"a":"紙、布等で巻いて 指定袋で排出する","s":"ま"},{"n":"マッチ","m":["moyasu"],"a":"湿らせて排出する","s":"ま"},{"n":"マッサージ機","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ま"},{"n":"マットレス","m":["ogata"],"a":"","s":"ま"},{"n":"マットレス（スプリング入り）","m":["shori"],"a":"販売店または再商品化事業者にご相談ください","s":"ま"},{"n":"まな板","m":["moyasu","moyasanai"],"a":"素材により分別","s":"ま"},{"n":"マニキュア","m":["moyasanai"],"a":"中身は不可","s":"ま"},{"n":"魔法瓶","m":["moyasanai"],"a":"","s":"ま"},{"n":"豆炭","m":["moyasu"],"a":"湿らせて出す","s":"ま"},{"n":"豆炭あんか","m":["moyasanai"],"a":"","s":"ま"},{"n":"豆電球","m":["moyasanai"],"a":"","s":"ま"},{"n":"マルチシート（家庭菜園用）","m":["moyasanai"],"a":"50cm以下に切断してください","s":"ま"},{"n":"まんが本","m":["sonota"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう","s":"ま"},{"n":"万年筆","m":["moyasanai"],"a":"","s":"ま"},{"n":"万歩計","m":["moyasanai"],"a":"","s":"ま"},{"n":"ミキサー（ジューサー）","m":["moyasanai"],"a":"","s":"み"},{"n":"ミシン","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"み"},{"n":"水切り袋","m":["moyasu","moyasanai"],"a":"","s":"み"},{"n":"水屋","m":["ogata"],"a":"","s":"み"},{"n":"ミニカー（玩具）","m":["moyasanai"],"a":"","s":"み"},{"n":"耳かき","m":["moyasu","moyasanai"],"a":"素材により分別","s":"み"},{"n":"麦わら帽子","m":["moyasu"],"a":"","s":"む"},{"n":"虫かご","m":["moyasu","moyasanai"],"a":"素材により分別","s":"む"},{"n":"蒸し器","m":["moyasu","moyasanai"],"a":"素材により分別","s":"む"},{"n":"虫眼鏡","m":["moyasanai"],"a":"","s":"む"},{"n":"むしろ（わら製）","m":["ogata"],"a":"結束して出す","s":"む"},{"n":"名刺","m":["moyasu"],"a":"","s":"め"},{"n":"眼鏡","m":["moyasanai"],"a":"","s":"め"},{"n":"目覚まし時計","m":["moyasanai"],"a":"","s":"め"},{"n":"メジャー（巻き尺）","m":["moyasanai"],"a":"","s":"め"},{"n":"目玉クリップ","m":["moyasanai"],"a":"","s":"め"},{"n":"面（マスク）","m":["moyasu","moyasanai"],"a":"素材により分別","s":"め"},{"n":"綿棒","m":["moyasu"],"a":"","s":"め"},{"n":"毛布","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ 結束して出す","s":"も"},{"n":"木材","m":["moyasu","ogata"],"a":"指定袋に入らないものは太さ20cm以下、長さ1m以下 に切って直接搬入してください","s":"も"},{"n":"木片（木くず）","m":["moyasu","ogata"],"a":"指定袋に入らないものは太さ20cm以下、長さ1m以下 に切って直接搬入してください","s":"も"},{"n":"木製食器","m":["moyasu","moyasanai"],"a":"","s":"も"},{"n":"餅つき機","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"も"},{"n":"モップ","m":["ogata"],"a":"","s":"も"},{"n":"モデルガン","m":["moyasanai"],"a":"","s":"も"},{"n":"ものさし","m":["moyasu","moyasanai"],"a":"素材により分別","s":"も"},{"n":"モバイルバッテリー","m":["yugai"],"a":"（リサイクル対象品です）","s":"も"},{"n":"物干し竿","m":["ogata"],"a":"長さ4ｍ以下 5本まで","s":"も"},{"n":"物干し台","m":["ogata"],"a":"","s":"も"},{"n":"やかん","m":["moyasanai"],"a":"","s":"や"},{"n":"焼き物（陶磁器）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"や"},{"n":"薬品","m":["shori"],"a":"販売店にご相談ください","s":"や"},{"n":"野球ボール","m":["moyasanai"],"a":"","s":"や"},{"n":"浴衣","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"ゆ"},{"n":"湯たんぽ","m":["moyasanai"],"a":"","s":"ゆ"},{"n":"ユニホーム","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"ゆ"},{"n":"湯呑茶碗","m":["moyasanai"],"a":"","s":"ゆ"},{"n":"指輪","m":["moyasanai"],"a":"","s":"ゆ"},{"n":"湯沸器（台所用）","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ゆ"},{"n":"湯沸しポット","m":["moyasanai"],"a":"","s":"ゆ"},{"n":"ＵＳＢメモリー","m":["moyasanai"],"a":"情報漏えいの観点からデータは削除しましょう","s":"ゆ"},{"n":"洋酒瓶","m":["sonota"],"a":"フタは外してください","s":"よ"},{"n":"浴槽","m":["shori"],"a":"販売店にご相談ください","s":"よ"},{"n":"用紙","m":["moyasu"],"a":"","s":"よ"},{"n":"ラーメン鉢","m":["moyasanai"],"a":"","s":"ら"},{"n":"ライター","m":["yugai"],"a":"使い切って下さい","s":"ら"},{"n":"ラケット","m":["moyasanai"],"a":"","s":"ら"},{"n":"ラジオ","m":["moyasanai"],"a":"","s":"ら"},{"n":"ラジカセ（ラジオカセットデッキ）","m":["moyasanai"],"a":"","s":"ら"},{"n":"ラジコンカー","m":["moyasanai"],"a":"","s":"ら"},{"n":"ラジコン模型","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"ら"},{"n":"ラップ","m":["moyasanai"],"a":"","s":"ら"},{"n":"ラップ箱（ラップ容器）","m":["moyasanai","kami"],"a":"素材により分別","s":"ら"},{"n":"ラップ芯","m":["moyasu"],"a":"","s":"ら"},{"n":"ラップ刃","m":["moyasanai"],"a":"","s":"ら"},{"n":"ランチジャー（弁当箱）","m":["moyasanai"],"a":"","s":"ら"},{"n":"ランドセル","m":["moyasanai"],"a":"","s":"ら"},{"n":"ランプ","m":["moyasanai"],"a":"燃料は取り除く","s":"ら"},{"n":"リール（釣具）","m":["moyasanai"],"a":"","s":"り"},{"n":"リコーダー（笛）","m":["moyasanai"],"a":"","s":"り"},{"n":"リモコン","m":["moyasanai"],"a":"","s":"り"},{"n":"リュックサック","m":["moyasanai"],"a":"","s":"り"},{"n":"リヤカー","m":["ogata"],"a":"","s":"り"},{"n":"ルームランナー","m":["ogata"],"a":"","s":"る"},{"n":"冷蔵庫・冷凍庫","m":["shori"],"a":"販売店にご相談ください","s":"れ"},{"n":"レインコート","m":["moyasanai"],"a":"","s":"れ"},{"n":"レコード盤","m":["moyasanai"],"a":"","s":"れ"},{"n":"レコードプレーヤー","m":["moyasanai"],"a":"","s":"れ"},{"n":"レジ袋","m":["plastic"],"a":"買い物袋を利用しましょう","s":"れ"},{"n":"レジャーシート","m":["moyasanai"],"a":"","s":"れ"},{"n":"れんが","m":["moyasanai"],"a":"","s":"れ"},{"n":"レンジ（ガス・電子）","m":["moyasanai"],"a":"","s":"れ"},{"n":"レンズ","m":["moyasanai"],"a":"","s":"れ"},{"n":"煉炭（れんたん）","m":["moyasu"],"a":"湿らせて出す","s":"れ"},{"n":"煉炭火鉢","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"れ"},{"n":"ロープ","m":["moyasanai"],"a":"","s":"ろ"},{"n":"ローラースケート","m":["moyasanai"],"a":"","s":"ろ"},{"n":"ろう紙（ワックスペーパー）","m":["moyasu"],"a":"","s":"ろ"},{"n":"老眼鏡","m":["moyasanai"],"a":"","s":"ろ"},{"n":"老人車（シルバーカー）","m":["ogata"],"a":"","s":"ろ"},{"n":"ろうそく","m":["moyasu"],"a":"","s":"ろ"},{"n":"ロッカー（スチール）","m":["ogata"],"a":"","s":"ろ"},{"n":"ワープロ","m":["moyasanai"],"a":"","s":"わ"},{"n":"ワイシャツ","m":["moyasanai"],"a":"地域の廃品回収等の資源ごみ回収を利用しましょう ※処理施設で破砕機に絡むため燃やさないごみ","s":"わ"},{"n":"ワイヤーロープ","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"わ"},{"n":"ワイングラス","m":["moyasanai"],"a":"","s":"わ"},{"n":"輪ゴム","m":["moyasu"],"a":"","s":"わ"},{"n":"ワゴン","m":["moyasanai","ogata"],"a":"指定袋に入らないものは大型ごみ","s":"わ"},{"n":"綿","m":["moyasu"],"a":"","s":"わ"},{"n":"ワッペン","m":["moyasu","moyasanai"],"a":"素材により分別","s":"わ"},{"n":"割り箸","m":["moyasu"],"a":"","s":"わ"},{"n":"割れたびん・ガラス類","m":["moyasanai"],"a":"紙、布等で巻いて出す","s":"わ"},{"n":"腕章","m":["moyasu","moyasanai"],"a":"素材により分別","s":"わ"}];
+const FEE_ITEMS = [{"name":"アイロン台","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"アコーディオンカーテン","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"編み機","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"衣装ケース（1段ボックス）","prices":[{"label":"5個まで","price":"500"}],"notes":[]},{"name":"椅子","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"一輪車（遊具）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"一輪車（運搬用）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"インテリアライト","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"植木ばさみ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"乳母車","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"上敷き","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"エレクトーン","prices":[{"label":null,"price":"2,000"}],"notes":[]},{"name":"オーブンレンジ","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"オイルヒーター","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"おまる","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"おもちゃ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"オルガン","prices":[{"label":null,"price":"2,000"}],"notes":[]},{"name":"カーテンレール","prices":[{"label":null,"price":"500"}],"notes":["長さ4m以下・5本まで"]},{"name":"カーペット","prices":[{"label":"4畳半以上","price":"1,000"},{"label":"4畳半未満","price":"500"}],"notes":[]},{"name":"鏡","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"学習机・椅子","prices":[{"label":null,"price":"1,500"}],"notes":[]},{"name":"額縁","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ガスコンロ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"壁掛時計","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"蚊帳（かや）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"カラオケ機器","prices":[{"label":"大","price":"1,500"},{"label":"小","price":"1,000"}],"notes":[]},{"name":"キーボード（楽器）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ギター","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"脚立","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"鏡台（ドレッサー）（椅子含む）","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"クーラーボックス","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"空気清浄器","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"クッション","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"熊手","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"車椅子（電動式のものを除く）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"鍬（くわ）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"下駄箱","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"ござ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"こたつ（ホームこたつ）（天板含む）","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"ゴムボート","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"米びつ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ゴルフ用具（一式）","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"コンパネ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"座椅子","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"座蒲団","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"三輪車","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"磁気マットレス","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"支柱","prices":[{"label":"10本まで","price":"500"}],"notes":[]},{"name":"自転車","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"ジャッキ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"シャンデリア","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"じゅうたん","prices":[{"label":"4畳半以上","price":"1,000"},{"label":"4畳半未満","price":"500"}],"notes":[]},{"name":"収納ケース","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"照明器具","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"食器乾燥器","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"スーツケース（キャリーバック）","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"水槽（観賞用のもの）","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"炊飯器","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"スキー板（１ペア・含金具）","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"スキーストック（１ペア）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"スキーセット（板・ストック・靴）","prices":[{"label":null,"price":"2,000"}],"notes":[]},{"name":"スケートボード","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"スコップ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"すだれ","prices":[{"label":"5個まで","price":"500"}],"notes":[]},{"name":"ステレオセット","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ストーブ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"すのこ","prices":[{"label":"５枚まで","price":"500"}],"notes":[]},{"name":"スノーダンプ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"スノーボード","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"スピーカー（２本まで）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"滑り台（玩具）","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"ズボンプレッサー","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"精米機（家庭用）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ソファー（スプリング入りのものを除く）","prices":[{"label":"大","price":"1,000"}],"notes":[]},{"name":"そり（子供用玩具）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"高枝切りばさみ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"畳","prices":[{"label":"大（1畳）","price":"1,000"},{"label":"小（半畳）","price":"500"}],"notes":[]},{"name":"棚","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"たらい","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"タンス","prices":[{"label":"大","price":"2,000"},{"label":"小","price":"1,000"}],"notes":[]},{"name":"地球儀","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"チャイルドシート","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"壷","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"釣竿","prices":[{"label":null,"price":"500"}],"notes":["長さ4m以下・5本まで"]},{"name":"テーブル","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"テレビ台","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"電気カーペット","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"電気スタンド（アームスタンド）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"天体望遠鏡","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"テント（キャンプ用）","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"電動アシスト付自転車","prices":[{"label":null,"price":"2,000"}],"notes":[]},{"name":"トタン","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"トロフィー","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"生ごみ処理機","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"鍋","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"人形（ケース含む）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ぬいぐるみ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"バーベキューセット（ドラム缶を再利用したものを除く）","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"バール","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"パイプベッド","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"はかり","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"バケツ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"はしご","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"旗","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"鉢","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"パネルヒーター","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"フィットネスバイク","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"ふとん","prices":[{"label":"3枚まで","price":"500"}],"notes":[]},{"name":"ブラインド","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ぶら下がり健康器","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ブランコ（玩具）","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"プリンター","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ブルーシート","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"風呂のふた","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"噴霧器（動力式のものを除く。）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ベッド（マットにスプリング入りのものを除く）","prices":[{"label":"2段","price":"1,500"},{"label":"ダブル・セミダブル","price":"1,500"},{"label":"シングル","price":"1,000"},{"label":"ベビー用","price":"500"}],"notes":[]},{"name":"ベビー椅子","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ベビーカー","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ベビーバス","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ベビーラック","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ベビー用おまる","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"便座","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ベンチ","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"ポータブルトイレ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ホットプレート","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"マッサージ器","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"マットレス（スプリング入りのものを除く）","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"ミシン","prices":[{"label":"卓上型","price":"500"},{"label":"卓上型以外","price":"1,000"}],"notes":[]},{"name":"水屋","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"むしろ","prices":[{"label":"5枚まで","price":"500"}],"notes":[]},{"name":"餅つき機","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"モップ","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"物干し竿","prices":[{"label":null,"price":"500"}],"notes":["長さ4m以下・5本まで"]},{"name":"物干し台","prices":[{"label":"土台付き","price":"2,000"},{"label":"土台なし","price":"1,000"}],"notes":[]},{"name":"よしず","prices":[{"label":"3枚まで","price":"500"}],"notes":[]},{"name":"ルームランナー","prices":[{"label":null,"price":"1,000"}],"notes":[]},{"name":"老人車（シルバーカー）","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"ロッカー","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]},{"name":"ワゴン","prices":[{"label":null,"price":"500"}],"notes":[]},{"name":"その他","prices":[{"label":"大","price":"1,000"},{"label":"小","price":"500"}],"notes":[]}];
+const SUPP = {"moyasu_days":[{"days":"月・木","areas":"本町・魚屋・新浜・万町・島崎・金屋谷・亀ヶ丘・松ヶ岡・池ノ谷・白柏・浪花・漁師町・日吉・杉末・百合が丘・福田・宮村上・惣・西波路・波路町・波路・東波路・獅子崎・つつじが丘・問屋町・上宮津地区（小田1、2区を除く）・栗田地区・文珠・府中地区","note":"畑は第1・3月曜日"},{"days":"火・金","areas":"宮本・京街道・大久保・柳縄手・鶴賀・城内・城東・城南・滝馬・宮村・辻町・旭が丘・第2旭が丘・東国名賀・皆原・山中・グンゼ・由良地区・吉津地区（文珠を除く）・日置地区・養老地区・日ヶ谷地区・下世屋","note":"小田1、2区は第2・4火曜日／上世屋、木子は第1・3火曜日"}],"moyasanai_days":[{"day":"月","areas":"日置地区・養老地区・日ヶ谷地区","note":"畑、世屋地区は第1・3月曜日"},{"day":"火","areas":"城東（駅裏）・百合が丘・福田・宮村上・辻町・旭が丘・第2旭が丘・惣・東国名賀・皆原・山中・グンゼ・上宮津地区","note":"小田1、2区は第2・4火曜日"},{"day":"水","areas":"新浜・亀ヶ丘・松ヶ岡・池ノ谷・白柏・浪花・漁師町・日吉・杉末・鶴賀・城内・城東（駅前）・由良地区・府中地区","note":""},{"day":"木","areas":"宮本・万町・京街道・大久保・柳縄手・金屋谷・城南・滝馬・宮村・吉津地区","note":""},{"day":"金","areas":"本町・魚屋・島崎・西波路・波路町・波路・東波路・獅子崎・つつじが丘・問屋町・栗田地区","note":""}],"ogata_days_even":[{"day":"第1水曜日","areas":"本町・魚屋・新浜・宮本・万町・柳縄手・京街道・大久保・島崎"},{"day":"第2水曜日","areas":"金屋谷・亀ヶ丘・松ヶ岡・池ノ谷・白柏・浪花・漁師町・日吉・杉末"},{"day":"第3水曜日","areas":"鶴賀・城内・城東・城南・滝馬・百合が丘・福田"},{"day":"第4水曜日","areas":"宮村・辻町・旭が丘・第2旭が丘・惣・東国名賀・皆原・山中・グンゼ・西波路・波路町・波路・東波路・獅子崎・つつじが丘・問屋町"}],"ogata_days_odd":[{"day":"第1木曜日","areas":"宮村上・上宮津地区・吉津地区"},{"day":"第2木曜日","areas":"栗田地区・由良地区"},{"day":"第3木曜日","areas":"府中地区・日置地区・世屋地区"},{"day":"第4木曜日","areas":"養老地区・日ヶ谷地区"}],"yugai_locations":[{"schedule":"奇数月 第2木曜日","area":"宮津地区","places":"市役所南通用門横・松ヶ岡公民館横・漁師町児童公園横・杉末会館前・鶴賀公民館前・京都府宮津総合庁舎前・城南公民館横・滝馬石燈篭・百合が丘集会所・福田団地出合・宮村上団地集会所前・東国名賀公民館前・宮地外科付近川沿いステーション・波路公民館横・東波路市営住宅横・つつじが丘公民館前・宮村駅駐輪場付近"},{"schedule":"奇数月 第2木曜日","area":"上宮津地区","places":"上宮津地区公民館前・天神不燃物集積所横・鳥が尾公民館前"},{"schedule":"偶数月 第2木曜日","area":"栗田地区","places":"栗田区民センター前・脇公民館前・中村自治会元作業場ごみ収集場所・銀丘公民館前・小田宿野公民館前・島陰有料駐車場小屋・脇の浜公民館前・新宮ふれあいの家(旧公民館)前・田井バス停横"},{"schedule":"偶数月 第2木曜日","area":"由良地区","places":"由良の里センター前・由良脇公民館前・由良宮本公民館前・由良港公民館前・上石浦作業場・下石浦作業場"},{"schedule":"偶数月 第2木曜日","area":"吉津地区","places":"吉津地区公民館前・夕ヶ丘集会所・浜垣公民館前・文珠公会堂前"},{"schedule":"奇数月 第2金曜日","area":"府中地区","places":"府中小学校グランド横・江尻地区消防用車庫付近・溝尻公民館前・天橋自治会ごみ収集場・中野公会堂前・国分公民館前"},{"schedule":"奇数月 第2金曜日","area":"日置地区","places":"旧日置地区公民館前（駐在所横）・日置浜公民館前・日置上防火水槽横ステーション"},{"schedule":"奇数月 第2金曜日","area":"世屋地区","places":"世屋地区公民館前・木子集会所前・上世屋収集場所・畑収集場所"},{"schedule":"偶数月 第2金曜日","area":"養老地区","places":"長江地区消防車庫付近・養老地区公民館前・田原公民館前・大島不燃物集積所・里波見公民館前・中波見収集場所・梅ヶ谷バス停前・奥波見集落センター前"},{"schedule":"偶数月 第2金曜日","area":"日ヶ谷地区","places":"日ヶ谷地区公民館前・落山公民館前・立公民館前"}],"kaden_table":[{"item":"エアコン","kind":"全機種","recycle":"900円","transport":"2,400円","total":"3,300円から"},{"item":"ブラウン管式テレビ","kind":"15型以下","recycle":"メーカー別","transport":"1,000円","total":"1,000円から"},{"item":"ブラウン管式テレビ","kind":"16型以上","recycle":"メーカー別","transport":"2,400円","total":"2,400円から"},{"item":"液晶・プラズマ・有機ELテレビ","kind":"15型以下","recycle":"1,700円","transport":"1,000円","total":"2,700円から"},{"item":"液晶・プラズマ・有機ELテレビ","kind":"16型以上","recycle":"2,700円","transport":"2,400円","total":"5,100円から"},{"item":"冷蔵庫・冷凍庫","kind":"170L以下","recycle":"3,400円","transport":"2,400円","total":"5,800円から"},{"item":"冷蔵庫・冷凍庫","kind":"171L以上","recycle":"4,300円","transport":"3,000円","total":"7,300円から"},{"item":"洗濯機","kind":"全自動","recycle":"2,300円","transport":"2,400円","total":"4,700円から"},{"item":"洗濯機","kind":"2槽式","recycle":"2,300円","transport":"2,400円","total":"4,700円から"},{"item":"衣類乾燥機","kind":"全機種","recycle":"2,300円","transport":"2,400円","total":"4,700円から"}],"faq":[{"q":"発泡スチロールのトレイがプラ製容器包装の袋に入っていると収集してもらえない？","a":"収集します。発泡スチロールのトレイはプラ製容器包装の一種で間違いではありません。ただし発泡スチロールだけで分ければより質の高いリサイクルができるので、できれば発泡スチロール専用の袋に分けて出してください。"},{"q":"プラ製容器包装に値札や半額シールが貼ってある場合は？","a":"シールを剥がす必要はありません。そのままプラ製容器包装の袋に入れてください。"},{"q":"プラマークがついていないラップや透明フィルムはどの袋？","a":"燃やさないごみの袋に入れてください。ただし、カップ麺のふたなど、容器の一部にまとめてプラマークや紙マークが表示されている場合は、その表示に従って分別してください。"},{"q":"二重袋（レジ袋などに入れたまま出すこと）がダメな理由は？","a":"中身が確認できないためです。特にプラ製容器包装は袋を破いて手作業で選別しているため、二重袋だと作業が止まり処理に支障が出ます。なお、燃やすごみで生ごみを別の袋に包んでから指定袋に入れるのは問題ありません（中身が確認できない真っ黒な袋は避けてください）。"},{"q":"電池を使う機器（懐中電灯や時計など）はどう捨てる？","a":"電池が外せるものは、電池を取り外し、機器本体は燃やさないごみ、電池は有害・危険ごみとして出してください。電池が抜いてあることが分かるよう、できるだけ電池カバーも外したままにしてください。"},{"q":"モバイルバッテリーなど、リチウムイオン電池が本体と一体化した製品の分別は？","a":"令和6年4月から、本体ごと「有害・危険ごみ」に変更されました（電子タバコ、電動歯ブラシ、電気シェーバー、スマートフォン、ゲームのコントローラーなど）。有害・危険ごみステーションの電池を捨てる容器に入れてください。リチウムイオン電池が取り外せる製品は、今までどおり本体は燃やさないごみ、電池は有害・危険ごみです。"},{"q":"よく分別を間違えられるごみは？","a":"割りばし→燃やすごみ／アルミはく→燃やさないごみ／PPバンド（段ボールの結束バンド）→燃やさないごみ／カップラーメンのフタ→紙マークがあれば紙製容器包装／荷造りひも・テープ類→素材ごとに燃やす・燃やさないごみに分別、が代表的な間違いやすい例です。"},{"q":"収集されなかった（「収集できません」シールが貼られた）場合は？","a":"出した方が責任を持って正しく分別し直し、次の収集日に出してください。シール右上の「正しく分別し直しました」欄に丸印をつけると分かりやすくなります。"}]};
+const AREA_SCHEDULE = [{"name":"つつじが丘","moyasu":"月・木","moyasanai":"金","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"グンゼ","moyasu":"火・金","moyasanai":"火","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"万町","moyasu":"月・木","moyasanai":"木","ogata_even":"第1水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"上宮津地区","moyasu":"月・木","moyasanai":"火","ogata_even":null,"ogata_odd":"第1木曜日","yugai":"奇数月 第2木曜日"},{"name":"下世屋","moyasu":"火・金","moyasanai":null,"ogata_even":null,"ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"世屋地区","moyasu":null,"moyasanai":null,"ogata_even":null,"ogata_odd":"第3木曜日","yugai":"奇数月 第2金曜日"},{"name":"亀ヶ丘","moyasu":"月・木","moyasanai":"水","ogata_even":"第2水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"京街道","moyasu":"火・金","moyasanai":"木","ogata_even":"第1水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"吉津地区","moyasu":"火・金","moyasanai":"木","ogata_even":null,"ogata_odd":"第1木曜日","yugai":"偶数月 第2木曜日"},{"name":"問屋町","moyasu":"月・木","moyasanai":"金","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"城内","moyasu":"火・金","moyasanai":"水","ogata_even":"第3水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"城南","moyasu":"火・金","moyasanai":"木","ogata_even":"第3水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"城東（駅前）","moyasu":"火・金","moyasanai":"水","ogata_even":"第3水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"城東（駅裏）","moyasu":"火・金","moyasanai":"火","ogata_even":"第3水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"大久保","moyasu":"火・金","moyasanai":"木","ogata_even":"第1水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"宮本","moyasu":"火・金","moyasanai":"木","ogata_even":"第1水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"宮村","moyasu":"火・金","moyasanai":"木","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"宮村上","moyasu":"月・木","moyasanai":"火","ogata_even":null,"ogata_odd":"第1木曜日","yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"山中","moyasu":"火・金","moyasanai":"火","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"島崎","moyasu":"月・木","moyasanai":"金","ogata_even":"第1水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"府中地区","moyasu":"月・木","moyasanai":"水","ogata_even":null,"ogata_odd":"第3木曜日","yugai":"奇数月 第2金曜日"},{"name":"惣","moyasu":"月・木","moyasanai":"火","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"文珠","moyasu":"月・木","moyasanai":null,"ogata_even":null,"ogata_odd":null,"yugai":"偶数月 第2木曜日（吉津地区）"},{"name":"新浜","moyasu":"月・木","moyasanai":"水","ogata_even":"第1水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"日ヶ谷地区","moyasu":"火・金","moyasanai":"月","ogata_even":null,"ogata_odd":"第4木曜日","yugai":"偶数月 第2金曜日"},{"name":"日吉","moyasu":"月・木","moyasanai":"水","ogata_even":"第2水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"日置地区","moyasu":"火・金","moyasanai":"月","ogata_even":null,"ogata_odd":"第3木曜日","yugai":"奇数月 第2金曜日"},{"name":"旭が丘","moyasu":"火・金","moyasanai":"火","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"本町","moyasu":"月・木","moyasanai":"金","ogata_even":"第1水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"杉末","moyasu":"月・木","moyasanai":"水","ogata_even":"第2水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"東国名賀","moyasu":"火・金","moyasanai":"火","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"東波路","moyasu":"月・木","moyasanai":"金","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"松ヶ岡","moyasu":"月・木","moyasanai":"水","ogata_even":"第2水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"柳縄手","moyasu":"火・金","moyasanai":"木","ogata_even":"第1水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"栗田地区","moyasu":"月・木","moyasanai":"金","ogata_even":null,"ogata_odd":"第2木曜日","yugai":"偶数月 第2木曜日"},{"name":"池ノ谷","moyasu":"月・木","moyasanai":"水","ogata_even":"第2水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"波路","moyasu":"月・木","moyasanai":"金","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"波路町","moyasu":"月・木","moyasanai":"金","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"浪花","moyasu":"月・木","moyasanai":"水","ogata_even":"第2水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"滝馬","moyasu":"火・金","moyasanai":"木","ogata_even":"第3水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"漁師町","moyasu":"月・木","moyasanai":"水","ogata_even":"第2水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"獅子崎","moyasu":"月・木","moyasanai":"金","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"由良地区","moyasu":"火・金","moyasanai":"水","ogata_even":null,"ogata_odd":"第2木曜日","yugai":"偶数月 第2木曜日"},{"name":"白柏","moyasu":"月・木","moyasanai":"水","ogata_even":"第2水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"百合が丘","moyasu":"月・木","moyasanai":"火","ogata_even":"第3水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"皆原","moyasu":"火・金","moyasanai":"火","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"福田","moyasu":"月・木","moyasanai":"火","ogata_even":"第3水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"第2旭が丘","moyasu":"火・金","moyasanai":"火","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"西波路","moyasu":"月・木","moyasanai":"金","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"辻町","moyasu":"火・金","moyasanai":"火","ogata_even":"第4水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"金屋谷","moyasu":"月・木","moyasanai":"木","ogata_even":"第2水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"養老地区","moyasu":"火・金","moyasanai":"月","ogata_even":null,"ogata_odd":"第4木曜日","yugai":"偶数月 第2金曜日"},{"name":"魚屋","moyasu":"月・木","moyasanai":"金","ogata_even":"第1水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"},{"name":"鶴賀","moyasu":"火・金","moyasanai":"水","ogata_even":"第3水曜日","ogata_odd":null,"yugai":"奇数月 第2木曜日（宮津地区）"}];
+
+const CATS = {
+  moyasu:    { label: "燃やすごみ",           bag: "黄色の指定袋",      color: "var(--c-moyasu)",    ink: "var(--c-moyasu-ink)" },
+  moyasanai: { label: "燃やさないごみ",         bag: "赤色の指定袋",      color: "var(--c-moyasanai)", ink: "var(--c-moyasanai-ink)" },
+  plastic:   { label: "プラ製容器包装",         bag: "透明・青字の指定袋", color: "var(--c-plastic)",   ink: "var(--c-plastic-ink)" },
+  kami:      { label: "紙製容器包装",           bag: "透明・オレンジ字の指定袋", color: "var(--c-kami)", ink: "var(--c-kami-ink)" },
+  sonota:    { label: "資源ごみ（びん・かん等）", bag: "専用かご／束ねて出す", color: "var(--c-sonota)", ink: "var(--c-sonota-ink)" },
+  ogata:     { label: "大型ごみ",               bag: "戸別収集（要申込・有料）", color: "var(--c-ogata)", ink: "var(--c-ogata-ink)" },
+  yugai:     { label: "有害・危険ごみ",          bag: "専用かご",          color: "var(--c-yugai)",     ink: "var(--c-yugai-ink)" },
+  shori:     { label: "宮津市では収集できません", bag: "販売店等へご相談", color: "var(--c-shori)",     ink: "var(--c-shori-ink)" },
+};
+const CAT_ORDER = ["moyasu","moyasanai","plastic","kami","sonota","ogata","yugai","shori"];
+
+const GYOU = [
+  { label:"あ", kanas:["あ","い","う","え","お"] },
+  { label:"か", kanas:["か","き","く","け","こ"] },
+  { label:"さ", kanas:["さ","し","す","せ","そ"] },
+  { label:"た", kanas:["た","ち","つ","て","と"] },
+  { label:"な", kanas:["な","に","ぬ","ね","の"] },
+  { label:"は", kanas:["は","ひ","ふ","へ","ほ"] },
+  { label:"ま", kanas:["ま","み","む","め","も"] },
+  { label:"や", kanas:["や","ゆ","よ"] },
+  { label:"ら", kanas:["ら","り","る","れ","ろ"] },
+  { label:"わ", kanas:["わ"] },
+];
+
+function toHira(s){
+  return s.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+function normalize(s){
+  return toHira(s).toLowerCase();
+}
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+const ITEMS_NORM = ITEMS.map(it => normalize(it.n));
+
+let activeCats = new Set();
+let activeGyou = null;
+let query = "";
+
+function badgeHtml(code){
+  const c = CATS[code];
+  return `<span class="badge" style="background:${c.color};color:${c.ink}"><span class="knot"></span>${c.label}</span>`;
+}
+
+function itemCardHtml(it){
+  const badges = it.m.map(badgeHtml).join("");
+  const advice = it.a ? `<div class="advice">${escapeHtml(it.a)}</div>` : "";
+  return `<li class="item-card"><div class="item-name">${escapeHtml(it.n)}</div><div class="badge-row">${badges}</div>${advice}</li>`;
+}
+
+function renderCatFilter(){
+  const el = document.getElementById("catFilter");
+  el.innerHTML = CAT_ORDER.map(code => {
+    const c = CATS[code];
+    const on = activeCats.has(code) ? "on" : "";
+    return `<span class="cat-chip ${on}" data-cat="${code}" style="background:${c.color};color:${c.ink}">${c.label}</span>`;
+  }).join("");
+  el.querySelectorAll(".cat-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const code = chip.dataset.cat;
+      if (activeCats.has(code)) activeCats.delete(code); else activeCats.add(code);
+      renderCatFilter();
+      renderResults();
+    });
+  });
+}
+
+function renderKanaRow(){
+  const el = document.getElementById("kanaRow");
+  el.innerHTML = GYOU.map(g => {
+    const on = activeGyou === g.label ? "active" : "";
+    return `<button class="${on}" data-gyou="${g.label}">${g.label}行</button>`;
+  }).join("");
+  el.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeGyou = (activeGyou === btn.dataset.gyou) ? null : btn.dataset.gyou;
+      renderKanaRow();
+      renderResults();
+    });
+  });
+}
+
+function matchesQuery(it, idx){
+  if (!query) return true;
+  return ITEMS_NORM[idx].includes(query) || it.n.includes(query);
+}
+function matchesCats(it){
+  if (activeCats.size === 0) return true;
+  return it.m.some(m => activeCats.has(m));
+}
+function matchesGyou(it){
+  if (!activeGyou) return true;
+  const g = GYOU.find(g => g.label === activeGyou);
+  return g.kanas.includes(it.s);
+}
+
+function renderResults(){
+  const area = document.getElementById("resultArea");
+  const filtered = [];
+  for (let i = 0; i < ITEMS.length; i++){
+    const it = ITEMS[i];
+    if (matchesQuery(it, i) && matchesCats(it) && matchesGyou(it)) filtered.push(it);
+  }
+
+  if (!query && activeCats.size === 0 && !activeGyou){
+    area.innerHTML = `<p class="hint">品目名を入力するか、上のあ行〜わ行、またはカテゴリのタグをタップして探してください。<br>収録品目数：<b>${ITEMS.length}</b></p>`;
+    return;
+  }
+
+  if (filtered.length === 0){
+    area.innerHTML = `<p class="hint">見つかりませんでした。表記ゆれ（ひらがな／カタカナ）は自動で対応しますが、別の言い方（例：「ソファー」→「いす」）で試してみてください。<br>迷う場合は「燃やさないごみ」として出すか、市民環境課環境衛生係（45-1617）へご相談ください。</p>`;
+    return;
+  }
+
+  let html = `<p class="result-count">${filtered.length}件</p>`;
+  if (!query && activeGyou){
+    const bySec = {};
+    filtered.forEach(it => {
+      (bySec[it.s] = bySec[it.s] || []).push(it);
+    });
+    Object.keys(bySec).sort().forEach(sec => {
+      html += `<div class="section-head">【 ${sec} 】</div><ul class="item-list">` + bySec[sec].map(itemCardHtml).join("") + `</ul>`;
+    });
+  } else {
+    html += `<ul class="item-list">` + filtered.map(itemCardHtml).join("") + `</ul>`;
+  }
+  area.innerHTML = html;
+}
+
+function renderRules(){
+  const el = document.getElementById("rulesArea");
+  const rules = [
+    { code:"moyasu", points:["生ごみは十分に水切りしてから。","先のとがったごみは紙に包む。","木の枝・幹は太さ20cm以下に切って。","食用油は紙や布に染み込ませるか、回収ボックスへ。"] },
+    { code:"moyasanai", points:["ビニール・プラ製品・ガラス・革製品・陶磁器・金属類。","衣類（古着）は選別機に絡むためこちら。","刃物は刃をガムテープや紙で巻いて。","プラマークが付いているものは入れない。"] },
+    { code:"plastic", points:["プラマーク（識別マーク）がある容器・包装のみ対象。","汚れはすすいでから。落ちなければ燃やさないごみへ。","二重袋（レジ袋などに入れたまま出す）は禁止。"] },
+    { code:"kami", points:["紙マークがある紙の容器・箱・包装紙が対象。","牛乳パックなど「紙パックマーク」のものとは別分別。"] },
+    { code:"sonota", points:["びん・かん・ペットボトルは専用かごへ直接。","ペットボトルはふた・ラベルを外し、ふた等はプラ製容器包装へ。","紙パック・ダンボール・新聞・雑誌は毎月第1回目の資源ごみ収集日に束ねて。"] },
+    { code:"ogata", points:["1辺が50cm以上で指定袋（45L）に入らない物が対象。","事前に市民環境課へ申込み、処理手数料券（1枚500円）を購入。","収集は2ヵ月に1回、地区ごとに指定日あり。"] },
+    { code:"yugai", points:["スプレー缶・カセットボンベ／蛍光管／乾電池・充電式電池／水銀製品・使い捨てライターの4種に分別。","スプレー缶・ライターは中身を使い切ってから。","リチウムイオン電池一体型の充電製品（モバイルバッテリー等）もこちら。"] },
+    { code:"shori", points:["家電4品目（テレビ・エアコン・冷蔵庫冷凍庫・洗濯機乾燥機）は家電販売店へ。","パソコンはメーカー回収（PCリサイクルマーク）またはリネットジャパンへ。","注射針等の医療系廃棄物、タイヤ、消火器なども対象外。"] },
+  ];
+  el.innerHTML = rules.map(r => {
+    const c = CATS[r.code];
+    return `<div class="rule-card">
+      <h3><span class="bagchip" style="background:${c.color}"></span>${c.label}<span style="font-weight:400;color:var(--ink-soft);font-size:12px;">（${c.bag}）</span></h3>
+      ${r.points.map(p => `<p>・${p}</p>`).join("")}
+    </div>`;
+  }).join("");
+}
+
+function renderFaq(){
+  const el = document.getElementById("faqArea");
+  el.innerHTML = SUPP.faq.map((f, i) => `
+    <div class="faq-item" id="faq-${i}">
+      <div class="faq-q">${escapeHtml(f.q)}</div>
+      <div class="faq-a">${escapeHtml(f.a)}</div>
+    </div>
+  `).join("");
+  el.querySelectorAll(".faq-item").forEach(item => {
+    item.querySelector(".faq-q").addEventListener("click", () => {
+      item.classList.toggle("open");
+    });
+  });
+}
+
+// ---- 大型ごみ 料金検索 ----
+const FEE_NORM = FEE_ITEMS.map(it => normalize(it.name));
+let feeQuery = "";
+function feePriceHtml(p){
+  const lbl = p.label ? `<span class="lbl">${escapeHtml(p.label)}</span>` : "";
+  return `<span class="fee-price">${lbl}${escapeHtml(p.price)}円</span>`;
+}
+function feeCardHtml(it){
+  const notes = it.notes && it.notes.length ? `<div class="fee-note">${escapeHtml(it.notes.join(" "))}</div>` : "";
+  return `<li class="fee-card"><div class="fee-name">${escapeHtml(it.name)}</div><div class="fee-price-row">${it.prices.map(feePriceHtml).join("")}</div>${notes}</li>`;
+}
+function renderFee(){
+  const area = document.getElementById("feeArea");
+  const countEl = document.getElementById("feeCount");
+  let filtered = FEE_ITEMS;
+  if (feeQuery){
+    filtered = FEE_ITEMS.filter((it,i) => FEE_NORM[i].includes(feeQuery) || it.name.includes(feeQuery));
+  }
+  if (!feeQuery){
+    countEl.textContent = `料金表 全${FEE_ITEMS.length}品目（大型ごみ処理手数料券 1枚500円）`;
+    area.innerHTML = `<ul class="item-list">` + filtered.map(feeCardHtml).join("") + `</ul>`;
+    return;
+  }
+  if (filtered.length === 0){
+    countEl.textContent = "";
+    area.innerHTML = `<p class="hint">料金表に見つかりませんでした。表に載っていない品目は「その他」扱いで、大500円・小1,000円が目安です（1辺1m以上が大）。詳しくは市民環境課環境衛生係（45-1617）へご相談ください。</p>`;
+    return;
+  }
+  countEl.textContent = `${filtered.length}件`;
+  area.innerHTML = `<ul class="item-list">` + filtered.map(feeCardHtml).join("") + `</ul>`;
+}
+
+function renderApply(){
+  const el = document.getElementById("applyArea");
+  const steps = [
+    { t:"申込み", d:"ごみの種類と寸法（縦・横・高さ）を確認し、指定収集日の前の週の金曜日までに、市民環境課環境衛生係（TEL 45-1617）へ電話または窓口で申込みます。受付は月〜金曜（祝日除く）8:30〜17:00。収集は地区ごとに2ヵ月に1回です。" },
+    { t:"手数料券の購入", d:"「大型ごみ処理手数料券」（1枚500円・シール式）を、市民環境課または取扱店で必要枚数購入します。品目ごとの必要枚数は「品目別料金を調べる」タブで確認できます。手数料券は返金できないので必要な分だけ購入してください。" },
+    { t:"搬出", d:"収集当日の朝8時30分までに、申込み時の指定場所へ出します。手数料券に氏名を記入し、よく見える場所に必要枚数を貼ってください。申込みや手数料券がないもの、枚数が不足しているものは収集されません。立ち会いは不要です。" },
+  ];
+  el.innerHTML = `<ol class="steps">` + steps.map(s => `<li><b>${escapeHtml(s.t)}</b>${escapeHtml(s.d)}</li>`).join("") + `</ol>
+    <div class="info-card" style="margin-top:14px;">
+      <h3>直接搬入もできます</h3>
+      <p>宮津与謝クリーンセンターへ自分で持ち込む場合、手数料券は不要で<b>10kgまでごとに100円</b>（現金）です。指定袋に入れる必要もありません。詳しくは「収集日・困った時」タブの「直接搬入」をご覧ください。</p>
+    </div>`;
+}
+
+// ---- 収集日・地区別 ----
+function areaCard(title, items, dayKey){
+  return items.map(it => `
+    <div class="sched-card">
+      <span class="sched-day">${escapeHtml(it[dayKey])}</span>
+      <div class="sched-areas">${escapeHtml(it.areas)}</div>
+      ${it.note ? `<div class="sched-note">※${escapeHtml(it.note)}</div>` : ""}
+    </div>`).join("");
+}
+function renderFullSchedule(){
+  const el = document.getElementById("fullScheduleArea");
+  el.innerHTML = `
+    <h2 class="subhead">燃やすごみ</h2>
+    ${areaCard("燃やすごみ", SUPP.moyasu_days, "days")}
+    <h2 class="subhead">燃やさないごみ・資源ごみ</h2>
+    ${areaCard("燃やさないごみ", SUPP.moyasanai_days, "day")}
+    <p class="fee-note" style="margin:6px 2px 14px;">※ダンボール・紙パック・新聞・雑誌は、毎月第1回目の資源ごみの日に収集します。</p>
+    <h2 class="subhead">大型ごみ（偶数月：2,4,6,8,10,12月）</h2>
+    ${areaCard("", SUPP.ogata_days_even, "day")}
+    <h2 class="subhead">大型ごみ（奇数月：1,3,5,7,9,11月）</h2>
+    ${areaCard("", SUPP.ogata_days_odd, "day")}
+    <p class="fee-note" style="margin:6px 2px 0;">※収集日が祝日の場合、翌日が収集日になります。</p>
+  `;
+}
+
+const AREA_NORM = AREA_SCHEDULE.map(a => normalize(a.name));
+let selectedArea = null;
+
+function areaScheduleRowHtml(label, value, extra){
+  if (!value) return "";
+  return `<div class="sched-card" style="margin-bottom:6px;">
+    <span class="sched-day">${escapeHtml(label)}</span>
+    <div class="sched-areas" style="font-weight:700;">${escapeHtml(value)}</div>
+    ${extra ? `<div class="sched-note">${escapeHtml(extra)}</div>` : ""}
+  </div>`;
+}
+
+function renderAreaResult(){
+  const resultEl = document.getElementById("areaResult");
+  if (!selectedArea){
+    resultEl.innerHTML = "";
+    return;
+  }
+  const a = selectedArea;
+  let html = `<div class="info-card" style="margin-top:12px;">
+    <h3>${escapeHtml(a.name)} の収集曜日</h3>
+  </div>`;
+  html += areaScheduleRowHtml("燃やすごみ", a.moyasu);
+  html += areaScheduleRowHtml("燃やさないごみ・資源ごみ", a.moyasanai);
+  if (a.ogata_even) html += areaScheduleRowHtml("大型ごみ（偶数月）", a.ogata_even, "2,4,6,8,10,12月");
+  if (a.ogata_odd) html += areaScheduleRowHtml("大型ごみ（奇数月）", a.ogata_odd, "1,3,5,7,9,11月");
+  html += areaScheduleRowHtml("有害・危険ごみ", a.yugai);
+  html += `<p class="fee-note" style="margin:10px 2px 0;">※収集日が祝日の場合、燃やす/燃やさない/資源ごみは原則お休み、大型・有害危険ごみは翌日収集です。小田1・2区、上世屋・木子、畑、世屋地区などは曜日や頻度が一部異なります。詳しくは市民環境課環境衛生係（45-1617）へご確認ください。</p>`;
+  resultEl.innerHTML = html;
+}
+
+function renderAreaSuggest(query){
+  const suggestEl = document.getElementById("areaSuggest");
+  if (!query){
+    suggestEl.innerHTML = "";
+    return;
+  }
+  const matches = AREA_SCHEDULE.filter((a,i) => AREA_NORM[i].includes(query) || a.name.includes(query)).slice(0, 8);
+  if (matches.length === 0){
+    suggestEl.innerHTML = `<p class="hint" style="padding:14px 4px;">該当する地区が見つかりませんでした。町内会名や「〇〇地区」でお試しください。</p>`;
+    return;
+  }
+  suggestEl.innerHTML = `<div class="cat-filter">` + matches.map(a =>
+    `<span class="cat-chip on" data-area="${escapeHtml(a.name)}" style="background:#E4EEEC;color:var(--accent-sea-deep);">${escapeHtml(a.name)}</span>`
+  ).join("") + `</div>`;
+  suggestEl.querySelectorAll(".cat-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      selectedArea = AREA_SCHEDULE.find(a => a.name === chip.dataset.area);
+      document.getElementById("areaSearchInput").value = selectedArea.name;
+      suggestEl.innerHTML = "";
+      renderAreaResult();
+    });
+  });
+}
+
+function renderSchedule(){
+  renderFullSchedule();
+  document.getElementById("areaSearchInput").addEventListener("input", (e) => {
+    selectedArea = null;
+    renderAreaResult();
+    renderAreaSuggest(normalize(e.target.value.trim()));
+  });
+  document.getElementById("toggleFullScheduleBtn").addEventListener("click", () => {
+    const full = document.getElementById("fullScheduleArea");
+    const showing = full.style.display !== "none";
+    full.style.display = showing ? "none" : "block";
+    document.getElementById("toggleFullScheduleBtn").textContent = showing ? "曜日ごとの一覧をすべて見る" : "地区で調べる画面に戻る";
+  });
+}
+function renderYugai(){
+  const el = document.getElementById("subYugai");
+  el.innerHTML = `<p class="basic-note" style="margin-bottom:14px;">有害・危険ごみ（スプレー缶・電池・蛍光管・水銀製品/ライター）は、地区ごとに決められた専用かごへ、指定された月の第2木曜日または金曜日に出してください。（令和6年11月より場所・頻度を見直し）</p>` +
+    SUPP.yugai_locations.map(y => `
+      <div class="sched-card">
+        <span class="sched-day">${escapeHtml(y.schedule)}</span>
+        <div class="item-name" style="font-size:14px;margin:6px 0 4px;">${escapeHtml(y.area)}</div>
+        <div class="sched-areas">${escapeHtml(y.places)}</div>
+      </div>`).join("");
+}
+function renderKaden(){
+  const el = document.getElementById("subKaden");
+  const rows = SUPP.kaden_table.map(r => `<tr><td>${escapeHtml(r.item)}</td><td>${escapeHtml(r.kind)}</td><td>${escapeHtml(r.recycle)}</td><td>${escapeHtml(r.transport)}</td><td>${escapeHtml(r.total)}</td></tr>`).join("");
+  el.innerHTML = `
+    <div class="info-card">
+      <h3>家電4品目（エアコン・テレビ・冷蔵庫冷凍庫・洗濯機衣類乾燥機）</h3>
+      <p>宮津市では<b>収集・受入れをしていません</b>。「廃棄」の場合は購入した店舗、「買い替え」の場合は新しく購入する店舗に引き取りを相談してください。</p>
+      <p>市内家電小売店でつくる「宮津市家電リサイクル組合」加盟店に依頼すると、所定の料金で自宅まで回収に来てもらえます。</p>
+    </div>
+    <table class="kaden-table">
+      <tr><th>品目</th><th>形態・規模</th><th>リサイクル料金</th><th>標準収集運搬料</th><th>合計目安</th></tr>
+      ${rows}
+    </table>
+    <p class="fee-note" style="margin:8px 2px 18px;">※リサイクル料金はメーカーにより異なる場合があります。令和6年5月時点。</p>
+    <div class="info-card">
+      <h3>パソコン</h3>
+      <p>宮津市では収集・受入れをしていません。「PCリサイクルマーク」が付いていれば<b>無料</b>でメーカーが回収・リサイクルします（マークがなければ有料）。</p>
+      <p>また、国の認定事業者「リネットジャパンリサイクル」の宅配回収を使えば、パソコン本体を含む回収1回につき1箱（3辺合計140cm以内・重量20kg以下）が無料です（電話 0570-085-800）。</p>
+    </div>
+  `;
+}
+function renderDirect(){
+  const el = document.getElementById("subDirect");
+  el.innerHTML = `
+    <div class="info-card">
+      <h3>宮津与謝クリーンセンター</h3>
+      <p>燃やすごみ・燃やさないごみ・大型ごみ・資源ごみ・有害危険ごみを直接搬入できます。</p>
+      <p><b>住所：</b>宮津市字須津32　<b>電話：</b>46-1153</p>
+      <p><b>受付時間：</b>月〜金（祝日含む）8:30〜16:00／土曜 8:30〜正午／第2日曜 8:30〜16:00</p>
+      <p><b>手数料：</b>ごみの種類にかかわらず10kgまでごとに100円（現金）</p>
+      <p>搬入は1日2t以内の車両で2回まで。指定袋に入れる必要はありません（中身が確認できれば任意の袋でOK）。国道からの右折入場はできません。</p>
+    </div>
+    <div class="info-card">
+      <h3>宮津市東部不燃物処理場（埋立ごみ）</h3>
+      <p><b>住所：</b>宮津市字小寺15　<b>電話：</b>25-5338</p>
+      <p><b>受付時間：</b>月〜金 8:30〜16:00（土日祝・年末年始は搬入不可）</p>
+      <p><b>手数料：</b>50kgまでごとに500円。2t以下の車両で1日1人1回まで。</p>
+    </div>
+    <div class="info-card">
+      <h3>ペット（犬猫等）の死骸処理</h3>
+      <p>できる限り動物霊園等をご利用ください。クリーンセンターでも処理できます（10kgまで、直接搬入、10kgごとに100円）。</p>
+    </div>
+  `;
+}
+
+// ---- tabs & subtabs ----
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  query = normalize(e.target.value.trim());
+  document.getElementById("clearBtn").classList.toggle("show", e.target.value.length > 0);
+  if (query) { activeGyou = null; renderKanaRow(); }
+  renderResults();
+});
+document.getElementById("clearBtn").addEventListener("click", () => {
+  document.getElementById("searchInput").value = "";
+  query = "";
+  document.getElementById("clearBtn").classList.remove("show");
+  renderResults();
+  document.getElementById("searchInput").focus();
+});
+document.getElementById("feeSearchInput").addEventListener("input", (e) => {
+  feeQuery = normalize(e.target.value.trim());
+  renderFee();
+});
+
+const TABS = ["Search","Ogata","Rules","More"];
+function switchTab(name){
+  TABS.forEach(t => {
+    document.getElementById(`tab${t}Btn`).classList.toggle("active", t === name);
+    document.getElementById(`view${t}`).classList.toggle("active", t === name);
+  });
+}
+document.getElementById("tabSearchBtn").addEventListener("click", () => switchTab("Search"));
+document.getElementById("tabOgataBtn").addEventListener("click", () => switchTab("Ogata"));
+document.getElementById("tabRulesBtn").addEventListener("click", () => switchTab("Rules"));
+document.getElementById("tabMoreBtn").addEventListener("click", () => switchTab("More"));
+
+document.querySelectorAll(".sub-ogata").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sub-ogata").forEach(b => b.classList.toggle("active", b === btn));
+    document.getElementById("subFee").classList.toggle("active", btn.dataset.sub === "fee");
+    document.getElementById("subApply").classList.toggle("active", btn.dataset.sub === "apply");
+  });
+});
+document.querySelectorAll(".sub-more").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sub-more").forEach(b => b.classList.toggle("active", b === btn));
+    ["schedule","yugai","kaden","direct"].forEach(k => {
+      document.getElementById("sub" + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle("active", btn.dataset.sub === k);
+    });
+  });
+});
+
+renderCatFilter();
+renderKanaRow();
+renderResults();
+renderRules();
+renderFaq();
+renderFee();
+renderApply();
+renderSchedule();
+renderYugai();
+renderKaden();
+renderDirect();
+</script>
+</body>
+</html>
